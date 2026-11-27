@@ -1,0 +1,3402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Assembly Lab · Computer Architecture &amp; Assembly Visualized</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FAF3E9;
+      --card: #F8F0E6;
+      --panel: #FBF7F1;
+      --hover: #F4EBE0;
+      --overlay: rgba(250, 245, 238, 0.88);
+      --accent-soft: #CFE3B2;
+      --accent-softer: #DFF0DE;
+      --accent-text: #27411D;
+      --ink: #1D1B18;
+      --ink-2: #34302B;
+      --muted: #6F6961;
+      --subtle: #8B847A;
+      --border: #DDD3C5;
+      --border-strong: #B6AC9F;
+      --danger: #7D241D;
+      --danger-soft: #F7DFDC;
+      --amber: #D94E0F;
+      --amber-soft: #FFEDD5;
+      --orange: #EA580C;
+      --orange-border: #FDBA74;
+      --blue: #1D4ED8;
+      --blue-soft: #DBEAFE;
+      --shadow-card: inset 0 1px 0 rgba(255, 255, 255, 0.7), 0 1px 0 rgba(80, 60, 35, 0.06), 0 10px 22px -16px rgba(80, 60, 35, 0.35);
+      --shadow-btn: inset 0 1px 0 rgba(255, 255, 255, 0.55), 1.5px 2.5px 0px #1D1B18;
+      --shadow-btn-sm: inset 0 1px 0 rgba(255, 255, 255, 0.55), 1px 1.5px 0px #1D1B18;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 18px;
+      background: var(--overlay);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--panel);
+      cursor: pointer;
+      transition: background 0.15s var(--ease), transform 0.12s var(--ease);
+    }
+    .icon-btn:hover { background: var(--hover); }
+    .icon-btn:active { transform: translate(1px, 1px); }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .brand-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--orange);
+      color: #FFFFFF;
+      border: 1.5px solid var(--ink);
+      box-shadow: 1px 1.5px 0px var(--ink);
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .brand-badge {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 9999px;
+    }
+
+    .mode-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card);
+      padding: 4px;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+    }
+
+    .mode-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 5px 14px;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: all 0.18s var(--ease);
+      white-space: nowrap;
+    }
+    .mode-tab:hover { color: var(--ink); background: var(--hover); }
+    .mode-tab.active {
+      background: var(--accent-soft);
+      color: var(--ink);
+      border-color: var(--ink);
+      box-shadow: var(--shadow-btn-sm);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-trigger {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 34px;
+      padding: 0 10px 0 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--panel);
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s var(--ease);
+    }
+    .search-trigger:hover { background: var(--hover); color: var(--ink); }
+    .kbd {
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--ink-2);
+    }
+
+    /* Main Workspace Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: 272px minmax(0, 1fr);
+      min-height: calc(100vh - 55px);
+      transition: grid-template-columns 0.24s var(--ease);
+    }
+    .workspace.sidebar-collapsed {
+      grid-template-columns: 0px minmax(0, 1fr);
+    }
+
+    .sidebar {
+      border-right: 1px solid var(--border);
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 55px);
+      position: sticky;
+      top: 55px;
+      overflow: hidden;
+      transition: opacity 0.2s var(--ease), border-color 0.2s var(--ease);
+    }
+    .workspace.sidebar-collapsed .sidebar {
+      opacity: 0;
+      border-right-color: transparent;
+      pointer-events: none;
+    }
+
+    .sidebar-header {
+      padding: 14px 16px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+    .sidebar-title {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    .sidebar-count {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .sidebar-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 10px 18px;
+    }
+
+    .chapter-group { margin-bottom: 12px; }
+    .chapter-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .lesson-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-align: left;
+      padding: 8px 10px;
+      margin-bottom: 3px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-2);
+      transition: all 0.15s var(--ease);
+    }
+    .lesson-item:hover { background: var(--hover); color: var(--ink); }
+    .lesson-item.active {
+      background: var(--panel);
+      border-color: var(--border-strong);
+      border-left: 3.5px solid var(--orange);
+      color: var(--ink);
+      font-weight: 700;
+      box-shadow: var(--shadow-btn-sm);
+    }
+    .lesson-dot {
+      width: 17px;
+      height: 17px;
+      border-radius: 9999px;
+      border: 1.5px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: transparent;
+    }
+    .lesson-item.done .lesson-dot {
+      background: var(--accent-soft);
+      border-color: var(--ink);
+      color: var(--ink);
+    }
+    .lesson-item.active .lesson-dot {
+      border-color: var(--ink);
+    }
+
+    .sidebar-footer {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--panel);
+    }
+    .progress-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .progress-track {
+      height: 7px;
+      border-radius: 9999px;
+      background: var(--hover);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #EA580C, #F97316);
+      border-radius: 9999px;
+      transition: width 0.3s var(--ease);
+    }
+
+    /* Main Content Area */
+    .main-area {
+      padding: 20px 24px 36px;
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    /* Lesson Header */
+    .lesson-header {
+      margin-bottom: 16px;
+    }
+    .breadcrumb {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .lesson-title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .lesson-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .meta-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .pill {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--ink-2);
+    }
+    .pill.sage {
+      background: var(--accent-softer);
+      border-color: var(--border-strong);
+      color: var(--accent-text);
+    }
+    .lesson-hook {
+      margin: 7px 0 0;
+      font-size: 15px;
+      color: var(--ink-2);
+      max-width: 78ch;
+    }
+
+    /* Telemetry Strip */
+    .telemetry-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .tele-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      box-shadow: var(--shadow-card);
+    }
+    .tele-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+    .tele-val {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tele-val.highlight { color: var(--amber); }
+
+    /* Learn Split Layout */
+    .learn-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.32fr) minmax(320px, 0.92fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    /* Stage Card */
+    .stage-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+    }
+    .dim-toggle {
+      display: inline-flex;
+      align-items: center;
+      background: var(--panel);
+      border: 1px solid var(--border-strong);
+      border-radius: 9999px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .dim-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 9999px;
+      cursor: pointer;
+      transition: all 0.14s var(--ease);
+    }
+    .dim-btn:hover { color: var(--ink); }
+    .dim-btn.active {
+      background: var(--accent-soft);
+      color: var(--ink);
+      box-shadow: var(--shadow-btn-sm);
+    }
+
+    .stage-toolbar-left, .stage-toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--panel);
+      color: var(--ink);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s var(--ease);
+    }
+    .btn:hover { background: var(--hover); }
+    .btn:active { transform: translate(1px, 1.5px); }
+    .btn.primary {
+      background: var(--accent-soft);
+      border-color: var(--ink);
+      color: var(--ink);
+      box-shadow: var(--shadow-btn);
+    }
+    .btn.primary:hover { filter: brightness(0.97); }
+    .btn.dark {
+      background: var(--ink);
+      color: var(--bg);
+      border-color: var(--ink);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .stage-canvas-wrap {
+      position: relative;
+      padding: 8px 10px;
+      background: var(--bg);
+      background-image: radial-gradient(rgba(29, 27, 24, 0.14) 1.1px, transparent 1.1px);
+      background-size: 20px 20px;
+      overflow: hidden;
+    }
+    .stage-canvas-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    @keyframes isoDropIn {
+      0% { opacity: 0; transform: translateY(-14px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes isoFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    .iso-enter {
+      animation: isoDropIn 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+    .iso-float {
+      animation: isoFloat 2.2s ease-in-out infinite;
+    }
+    .iso-paused * {
+      animation-play-state: paused !important;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .iso-enter, .iso-float { animation: none !important; }
+    }
+
+    .stage-interactive-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--card);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .stage-control-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .stage-slider {
+      accent-color: var(--orange);
+      cursor: pointer;
+    }
+
+    /* SVG Architectural Animations */
+    @keyframes busFlow {
+      from { stroke-dashoffset: 24; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes pulseNode {
+      0%, 100% { filter: drop-shadow(0 0 0 rgba(180, 83, 9, 0)); }
+      50% { filter: drop-shadow(0 0 8px rgba(180, 83, 9, 0.35)); }
+    }
+    .bus-active {
+      stroke-dasharray: 7 5;
+      animation: busFlow 0.7s linear infinite;
+    }
+    .node-pulse {
+      animation: pulseNode 1.4s ease-in-out infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .bus-active, .node-pulse { animation: none; }
+    }
+
+    /* Right Narrative Panel */
+    .narrative-col {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .step-strip-card, .step-detail-card, .inspector-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .step-strip-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .step-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .step-chip {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink-2);
+      cursor: pointer;
+      transition: all 0.14s var(--ease);
+    }
+    .step-chip:hover { background: var(--hover); border-color: var(--border-strong); }
+    .step-chip.active {
+      background: var(--accent-soft);
+      border-color: var(--ink);
+      color: var(--ink);
+      box-shadow: var(--shadow-btn-sm);
+    }
+
+    .step-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .step-badge {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 9999px;
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1px solid var(--orange-border);
+    }
+    .step-counter {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .step-heading {
+      margin: 0 0 8px;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+    .step-body {
+      margin: 0 0 12px;
+      font-size: 14px;
+      color: var(--ink-2);
+      line-height: 1.58;
+    }
+    .step-body code {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 5px;
+      color: var(--ink);
+    }
+
+    .callout-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-left: 3.5px solid var(--orange);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+    }
+    .callout-label {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .callout-text {
+      font-size: 13px;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    .step-nav-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .shortcut-hint {
+      margin-top: 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* Inspector Tabs */
+    .inspector-tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+    .ins-tab {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .ins-tab.active {
+      background: var(--card);
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    .code-block {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 0;
+      overflow-x: auto;
+    }
+    .code-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 3px 12px;
+      border-left: 3px solid transparent;
+      transition: background 0.15s var(--ease);
+    }
+    .code-line.active-line {
+      background: var(--accent-softer);
+      border-left-color: var(--ink);
+      font-weight: 700;
+    }
+    .line-num {
+      width: 22px;
+      color: var(--subtle);
+      text-align: right;
+      user-select: none;
+      flex-shrink: 0;
+    }
+    .code-op { color: var(--amber); font-weight: 700; }
+    .code-reg { color: var(--blue); font-weight: 600; }
+    .code-comment { color: var(--muted); font-style: italic; }
+
+    .comp-list {
+      display: grid;
+      gap: 7px;
+    }
+    .comp-item {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .comp-item:hover { border-color: var(--ink); }
+    .comp-name {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .comp-desc {
+      font-size: 12.5px;
+      color: var(--ink-2);
+      margin-top: 2px;
+    }
+
+    .learn-checklist {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+    .learn-checklist li { margin-bottom: 6px; }
+
+    /* Playground View */
+    .playground-grid {
+      display: grid;
+      grid-template-columns: minmax(300px, 0.95fr) minmax(0, 1.25fr);
+      gap: 18px;
+      align-items: start;
+    }
+    .editor-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 10px 0 12px;
+    }
+    .code-editor {
+      width: 100%;
+      min-height: 250px;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.6;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      color: var(--ink);
+      resize: vertical;
+      outline: none;
+    }
+    .code-editor:focus { border-color: var(--ink); }
+    .sim-log {
+      margin-top: 12px;
+      font-family: var(--mono);
+      font-size: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      max-height: 155px;
+      overflow-y: auto;
+    }
+    .sim-log-entry {
+      padding: 2px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .sim-log-entry:last-child { border-bottom: none; }
+    .sim-error {
+      color: var(--danger);
+      background: var(--danger-soft);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+      margin-top: 8px;
+    }
+
+    /* Practice View */
+    .quiz-grid {
+      display: grid;
+      gap: 16px;
+      max-width: 820px;
+    }
+    .quiz-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: var(--shadow-card);
+    }
+    .quiz-options {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .quiz-opt {
+      text-align: left;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--card);
+      font-family: var(--mono);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.14s var(--ease);
+    }
+    .quiz-opt:hover { background: var(--hover); }
+    .quiz-opt.correct {
+      background: var(--accent-soft);
+      border-color: var(--ink);
+      font-weight: 700;
+    }
+    .quiz-opt.wrong {
+      background: var(--danger-soft);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+    .quiz-explain {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--card);
+      border-left: 3px solid var(--ink);
+      font-size: 13.5px;
+      color: var(--ink-2);
+    }
+
+    /* Cheatsheet View */
+    .cheat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+    }
+    .cheat-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      box-shadow: var(--shadow-card);
+    }
+    .cheat-syntax {
+      font-family: var(--mono);
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--amber);
+      margin-bottom: 6px;
+    }
+    .cheat-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0 0 6px;
+    }
+    .cheat-desc {
+      font-size: 13px;
+      color: var(--ink-2);
+      margin: 0 0 10px;
+    }
+    .cheat-hw {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 8px;
+      color: var(--ink);
+    }
+
+    /* Search Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(29, 27, 24, 0.45);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 10vh;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: min(560px, 92vw);
+      background: var(--panel);
+      border: 1.5px solid var(--ink);
+      border-radius: 14px;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.28);
+      overflow: hidden;
+    }
+    .modal-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-family: var(--mono);
+      font-size: 14px;
+      outline: none;
+    }
+    .modal-results {
+      max-height: 340px;
+      overflow-y: auto;
+      padding: 8px;
+    }
+    .modal-item {
+      width: 100%;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    .modal-item:hover, .modal-item.selected {
+      background: var(--accent-softer);
+    }
+    .modal-item-title { font-size: 13.5px; font-weight: 700; }
+    .modal-item-sub { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+    .modal-foot {
+      padding: 8px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--card);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* Responsive */
+    .mobile-menu-btn { display: inline-flex; }
+    @media (max-width: 1020px) {
+      .learn-grid, .playground-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 820px) {
+      .workspace { grid-template-columns: 1fr; }
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 55px;
+        width: 280px;
+        z-index: 50;
+        transform: translateX(-100%);
+        transition: transform 0.22s var(--ease);
+        box-shadow: 12px 0 32px rgba(0,0,0,0.18);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-menu-btn { display: inline-flex; }
+      .search-trigger span.search-label { display: none; }
+      .brand-badge { display: none; }
+      .main-area { padding: 14px 14px 28px; }
+      .lesson-title { font-size: 23px; }
+      .mode-tabs { overflow-x: auto; max-width: 55vw; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-group">
+      <button id="mobileMenuBtn" class="icon-btn mobile-menu-btn" aria-label="Toggle course tree" title="Toggle course tree ([)">☰</button>
+      <a href="#learn" id="brandHome" class="brand">
+        <span class="brand-mark">0x</span>
+        <span>Assembly Lab</span>
+      </a>
+      <span class="brand-badge">CPU · ISA</span>
+    </div>
+
+    <nav class="mode-tabs" aria-label="Workspace modes">
+      <button class="mode-tab active" data-mode="learn">Learn</button>
+      <button class="mode-tab" data-mode="playground">Code Lab</button>
+      <button class="mode-tab" data-mode="practice">Practice</button>
+      <button class="mode-tab" data-mode="cheatsheet">Cheatsheet</button>
+    </nav>
+
+    <div class="topbar-right">
+      <button id="searchTrigger" class="search-trigger" title="Search lessons and instructions (Ctrl+K)">
+        <span>⌕</span>
+        <span class="search-label">Search instructions...</span>
+        <span class="kbd">Ctrl K</span>
+      </button>
+
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside id="sidebar" class="sidebar" aria-label="Course curriculum">
+      <div class="sidebar-header">
+        <span class="sidebar-title">Course Tree</span>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <span id="sidebarTotalLabel" class="sidebar-count">10 lessons</span>
+          <button id="sidebarCollapseBtn" class="icon-btn" style="width:26px; height:26px; font-size:13px;" title="Retract course tree ([)" aria-label="Retract course tree">«</button>
+        </div>
+      </div>
+      <div id="courseTree" class="sidebar-scroll"></div>
+      <div class="sidebar-footer">
+        <div class="progress-row">
+          <span>Progress</span>
+          <span id="progressText">0 / 10</span>
+        </div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill" style="width: 0%;"></div>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <!-- LEARN VIEW -->
+      <section id="view-learn" class="view-section active">
+        <div class="lesson-header">
+          <div id="lessonBreadcrumb" class="breadcrumb">01. CPU Foundations / Lesson 1 of 3</div>
+          <div class="lesson-title-row">
+            <h1 id="lessonTitle" class="lesson-title">How MOV Works Inside the CPU</h1>
+            <div id="lessonMetaPills" class="meta-pills"></div>
+          </div>
+          <p id="lessonHook" class="lesson-hook"></p>
+        </div>
+
+        <div id="telemetryStrip" class="telemetry-strip"></div>
+
+        <div class="learn-grid">
+          <div class="stage-card">
+            <div class="stage-toolbar">
+              <div class="stage-toolbar-left">
+                <div class="dim-toggle" role="group" aria-label="Diagram dimension toggle">
+                  <button class="dim-btn active" data-dim="3d" id="learnDim3d">3D</button>
+                  <button class="dim-btn" data-dim="2d" id="learnDim2d">2D (8086)</button>
+                </div>
+                <span class="pill" id="stageSignalBadge">Bus: Idle</span>
+              </div>
+              <div class="stage-toolbar-right">
+                <button id="btnStagePrev" class="btn" title="Previous step (←)">← Prev</button>
+                <button id="btnPlayPause" class="btn primary" title="Pause or resume animation loop (Space)">❚❚ Pause</button>
+                <button id="btnStageNext" class="btn" title="Next step (→)">Next →</button>
+                <button id="btnReplay" class="btn" title="Replay current lesson (R)">↺ Replay</button>
+              </div>
+            </div>
+
+            <div class="stage-canvas-wrap">
+              <div id="cpuSvgMount"></div>
+            </div>
+
+            <div id="stageInteractiveBar" class="stage-interactive-bar"></div>
+          </div>
+
+          <div class="narrative-col">
+            <div class="step-strip-card">
+              <div class="step-strip-head">
+                <span>In this lesson</span>
+                <span id="stepStripCounter">Step 1 of 6</span>
+              </div>
+              <div id="stepChips" class="step-chips"></div>
+            </div>
+
+            <div class="step-detail-card">
+              <div class="step-meta-row">
+                <span id="stepCategoryBadge" class="step-badge">Concept</span>
+                <span id="stepNumberLabel" class="step-counter">Step 1 / 6</span>
+              </div>
+              <h2 id="stepHeading" class="step-heading"></h2>
+              <p id="stepBody" class="step-body"></p>
+
+              <div class="callout-box">
+                <div id="calloutLabel" class="callout-label">Key idea</div>
+                <p id="calloutText" class="callout-text"></p>
+              </div>
+
+              <div class="step-nav-row">
+                <button id="btnPrevStep" class="btn">← Back</button>
+                <button id="btnNextStep" class="btn primary">Next →</button>
+              </div>
+              <div class="shortcut-hint">← → step · R replay · Space play/pause · Ctrl K search</div>
+            </div>
+
+            <div class="inspector-card">
+              <div class="inspector-tabs">
+                <button class="ins-tab active" data-ins="code">Assembly</button>
+                <button class="ins-tab" data-ins="components">Hardware Parts</button>
+                <button class="ins-tab" data-ins="learn">You'll Learn</button>
+              </div>
+              <div id="inspectorBody"></div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- PLAYGROUND (WRITE & RUN ASSEMBLY) VIEW -->
+      <section id="view-playground" class="view-section">
+        <div class="lesson-header">
+          <div class="breadcrumb">Interactive Code Lab · Write &amp; Execute Assembly</div>
+          <div class="lesson-title-row">
+            <h1 class="lesson-title">Write Your Own Assembly Code</h1>
+            <div class="meta-pills">
+              <span class="pill sage">Live CPU Simulator</span>
+              <span class="pill">12 Instructions Supported</span>
+            </div>
+          </div>
+          <p class="lesson-hook">Type real assembly instructions below, click <strong>Step</strong>, and watch every register, flag, bus signal, and RAM cell react in real time.</p>
+        </div>
+
+        <div id="simTelemetryStrip" class="telemetry-strip"></div>
+
+        <div class="playground-grid">
+          <div class="editor-card">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <strong style="font-family:var(--mono); font-size:13px;">Program Editor</strong>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button id="simStepBtn" class="btn primary">Step 1</button>
+                <button id="simRunBtn" class="btn">▶ Run All</button>
+                <button id="simResetBtn" class="btn">↺ Reset</button>
+              </div>
+            </div>
+
+            <div class="preset-row" id="simPresets"></div>
+
+            <textarea id="simEditor" class="code-editor" spellcheck="false" aria-label="Assembly code editor"></textarea>
+            <div id="simErrorBox" class="sim-error" style="display:none;"></div>
+
+            <div style="margin-top:10px; font-family:var(--mono); font-size:11px; color:var(--muted);">
+              Supported: <code>MOV</code> <code>LOAD</code> <code>STORE</code> <code>ADD</code> <code>SUB</code> <code>CMP</code> <code>JMP</code> <code>JZ</code> <code>JNZ</code> <code>PUSH</code> <code>POP</code> <code>HLT</code> + labels (<code>loop:</code>)
+            </div>
+
+            <div class="sim-log" id="simLog"></div>
+          </div>
+
+          <div class="stage-card">
+            <div class="stage-toolbar">
+              <div class="stage-toolbar-left">
+                <div class="dim-toggle" role="group" aria-label="Simulator diagram dimension toggle">
+                  <button class="dim-btn active" data-dim="3d" id="simDim3d">3D</button>
+                  <button class="dim-btn" data-dim="2d" id="simDim2d">2D (8086)</button>
+                </div>
+                <span class="pill sage" id="simStatusBadge">Ready</span>
+                <span class="pill" id="simActiveInstBadge">Line: —</span>
+              </div>
+              <div class="stage-toolbar-right">
+                <button id="simChallengeCheckBtn" class="btn">Check Goal</button>
+              </div>
+            </div>
+            <div class="stage-canvas-wrap">
+              <div id="simSvgMount"></div>
+            </div>
+            <div class="stage-interactive-bar" id="simGoalBar">
+              <span>Goal: Try modifying <code>MOV R0, 5</code> to <code>MOV R0, 7</code> and step through to see the final sum in <code>R1</code>.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRACTICE VIEW -->
+      <section id="view-practice" class="view-section">
+        <div class="lesson-header">
+          <div class="breadcrumb">Practice · Predict the Hardware State</div>
+          <div class="lesson-title-row">
+            <h1 class="lesson-title">Test Your Assembly Intuition</h1>
+            <div class="meta-pills">
+              <span class="pill sage" id="quizScorePill">Score: 0 / 6</span>
+            </div>
+          </div>
+          <p class="lesson-hook">Trace each short assembly snippet in your head and predict what lands in the registers, flags, or stack before checking the answer.</p>
+        </div>
+        <div id="quizContainer" class="quiz-grid"></div>
+      </section>
+
+      <!-- CHEATSHEET VIEW -->
+      <section id="view-cheatsheet" class="view-section">
+        <div class="lesson-header">
+          <div class="breadcrumb">Reference · Instruction Set Architecture (ISA)</div>
+          <div class="lesson-title-row">
+            <h1 class="lesson-title">Assembly Instruction Cheatsheet</h1>
+            <div class="meta-pills">
+              <span class="pill sage">Quick Reference</span>
+              <span class="pill">Data · ALU · Control · Stack</span>
+            </div>
+          </div>
+          <p class="lesson-hook">Every core instruction in this course, what it means in plain English, and the exact hardware transfer it triggers inside the CPU.</p>
+        </div>
+        <div id="cheatsheetGrid" class="cheat-grid"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- SEARCH MODAL -->
+  <div id="searchModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Search lessons">
+    <div class="modal-box">
+      <div class="modal-input-wrap">
+        <span>⌕</span>
+        <input id="searchInput" class="modal-input" type="text" placeholder="Search lessons, instructions (MOV, ADD, JMP, Stack)..." autocomplete="off" />
+        <span class="kbd">esc</span>
+      </div>
+      <div id="searchResults" class="modal-results"></div>
+      <div class="modal-foot">
+        <span>↑ ↓ move · ↵ open</span>
+        <span>Assembly Lab</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       DATA MODEL: 4 CHAPTERS, 10 COMPLETE INTERACTIVE LESSONS
+       ========================================================================= */
+    const HARDWARE_GLOSSARY = [
+      { id: 'pc', name: 'PC (Program Counter)', desc: 'Holds the RAM address of the next instruction the CPU will fetch.' },
+      { id: 'ir', name: 'IR (Instruction Register)', desc: 'Stores the binary instruction currently being decoded by the Control Unit.' },
+      { id: 'regs', name: 'Registers (R0 - R3)', desc: 'Ultra-fast 1-cycle storage slots right inside the CPU core.' },
+      { id: 'alu', name: 'ALU (Arithmetic Logic Unit)', desc: 'Performs math (ADD, SUB) and bitwise logic (AND, OR, XOR, SHL) and updates FLAGS.' },
+      { id: 'flags', name: 'FLAGS (Z, N, C)', desc: '1-bit status latches set by the ALU: Zero (Z), Negative (N), and Carry (C).' },
+      { id: 'bus', name: 'Address & Data Bus', desc: 'Copper pathways carrying memory addresses and data values between CPU and RAM.' },
+      { id: 'ram', name: 'RAM & Stack', desc: 'Main memory holding both program instructions (0x00+) and the call stack (0xFF downward).' }
+    ];
+
+    const LESSONS = [
+      {
+        id: 'how-mov-works',
+        chapter: '01. CPU Foundations',
+        chapterNum: '01',
+        title: 'How MOV Works',
+        time: '6 min',
+        level: 'Beginner',
+        hook: 'Despite its name, MOV does not "move" data — it copies a value across the CPU data bus into a destination register.',
+        interactive: { type: 'slider', label: 'Immediate value for MOV R1, N', min: 1, max: 99, defaultVal: 42, key: 'immVal' },
+        learnList: [
+          'Why MOV copies instead of erasing the source',
+          'Immediate mode (MOV R1, 42) vs Register mode (MOV R2, R1)',
+          'How the Control Unit gates signals onto the internal data bus',
+          'Why MOV does not touch the ALU or CPU Flags'
+        ],
+        code: [
+          'MOV R1, {V}    ; load constant {V} into R1',
+          'MOV R2, R1     ; copy R1 into R2 (R1 stays {V})',
+          'STORE [0x10], R2 ; write R2 out to RAM 0x10',
+          'HLT            ; stop CPU'
+        ],
+        steps: [
+          {
+            chip: '1 Start', tag: 'Problem',
+            heading: 'A CPU cannot work on numbers sitting in thin air',
+            body: 'Before the CPU can add or compare anything, it has to place numbers into its internal <code>Registers</code>. Let us trace <code>MOV R1, {V}</code> to see what physically happens.',
+            calloutLabel: 'Key idea',
+            callout: 'Registers (R0-R3) are the CPU\'s workbench slots. Every calculation starts by getting values onto the workbench.',
+            line: 0,
+            state: (v) => ({ pc: '0x00', ir: `MOV R1, ${v}`, bus: 'Idle', busPath: 'ram-cu', cycles: 1, regs: { R0: 0, R1: 0, R2: 0, R3: 0, SP: 255 }, flags: { Z: 0, N: 0, C: 0 }, alu: { a: '-', b: '-', op: 'IDLE', out: '-' }, ram: { '0x10': 0, '0x11': 0, '0x12': 0 }, activeNodes: ['pc', 'ram'], srcNode: null, dstNode: null })
+          },
+          {
+            chip: '2 Fetch & Decode', tag: 'Control Unit',
+            heading: 'Control Unit reads MOV R1, {V} into the IR',
+            body: 'The Program Counter (<code>PC = 0x00</code>) fetches the instruction from RAM into the Instruction Register (<code>IR</code>). The Decoder splits it into opcode <code>MOV</code>, destination <code>R1</code>, and immediate value <code>{V}</code>.',
+            calloutLabel: 'Notice',
+            callout: 'In Immediate Mode, the number {V} is baked right inside the instruction itself — no extra RAM read is needed.',
+            line: 0,
+            state: (v) => ({ pc: '0x01', ir: `MOV R1, ${v}`, bus: `FETCH -> IR`, busPath: 'ram-cu', cycles: 2, regs: { R0: 0, R1: 0, R2: 0, R3: 0, SP: 255 }, flags: { Z: 0, N: 0, C: 0 }, alu: { a: '-', b: '-', op: 'IDLE', out: '-' }, ram: { '0x10': 0, '0x11': 0, '0x12': 0 }, activeNodes: ['cu', 'ir'], srcNode: 'ram', dstNode: 'cu' })
+          },
+          {
+            chip: '3 Latch R1', tag: 'Bus Transfer',
+            heading: 'Value {V} travels on the bus and latches into R1',
+            body: 'The Control Unit opens the write-enable gate on <code>R1</code> and drives <code>{V}</code> onto the internal data bus. On the clock tick, <code>R1</code> stores <code>{V}</code>. Notice the ALU stayed completely asleep!',
+            calloutLabel: 'Rule of thumb',
+            callout: 'MOV only routes bits — it never modifies the Z, N, or C flags in most ISAs.',
+            line: 0,
+            state: (v) => ({ pc: '0x01', ir: `MOV R1, ${v}`, bus: `DATA: ${v} -> R1`, busPath: 'cu-regs', cycles: 3, regs: { R0: 0, R1: v, R2: 0, R3: 0, SP: 255 }, flags: { Z: 0, N: 0, C: 0 }, alu: { a: '-', b: '-', op: 'IDLE', out: '-' }, ram: { '0x10': 0, '0x11': 0, '0x12': 0 }, activeNodes: ['regs', 'R1'], srcNode: 'cu', dstNode: 'R1' })
+          },
+          {
+            chip: '4 Copy R1 -> R2', tag: 'Register Mode',
+            heading: 'MOV R2, R1 duplicates the bits — R1 is NOT erased',
+            body: 'Next comes <code>MOV R2, R1</code>. The Control Unit enables <code>R1</code> to read onto the internal bus and <code>R2</code> to write from it. Now both <code>R1</code> and <code>R2</code> hold <code>{V}</code>.',
+            calloutLabel: 'Why it is called MOV',
+            callout: 'Historically assembly used MOV as shorthand for "transfer", even though hardware performs a non-destructive copy.',
+            line: 1,
+            state: (v) => ({ pc: '0x02', ir: 'MOV R2, R1', bus: `R1(${v}) -> R2`, busPath: 'reg-reg', cycles: 4, regs: { R0: 0, R1: v, R2: v, R3: 0, SP: 255 }, flags: { Z: 0, N: 0, C: 0 }, alu: { a: '-', b: '-', op: 'IDLE', out: '-' }, ram: { '0x10': 0, '0x11': 0, '0x12': 0 }, activeNodes: ['regs', 'R1', 'R2'], srcNode: 'R1', dstNode: 'R2' })
+          },
+          {
+            chip: '5 Store to RAM', tag: 'Memory Write',
+            heading: 'STORE [0x10], R2 sends the value across the external bus',
+            body: 'Registers are tiny and temporary. To save <code>R2</code> in main memory, the CPU puts <code>0x10</code> on the Address Bus and <code>{V}</code> on the Data Bus, writing it to RAM cell <code>0x10</code>.',
+            calloutLabel: 'Architecture insight',
+            callout: 'In RISC designs (ARM, RISC-V), MOV stays strictly inside registers while dedicated LOAD/STORE instructions talk to RAM.',
+            line: 2,
+            state: (v) => ({ pc: '0x03', ir: 'STORE [0x10], R2', bus: `R2(${v}) -> RAM[0x10]`, busPath: 'regs-ram', cycles: 6, regs: { R0: 0, R1: v, R2: v, R3: 0, SP: 255 }, flags: { Z: 0, N: 0, C: 0 }, alu: { a: '-', b: '-', op: 'IDLE', out: '-' }, ram: { '0x10': v, '0x11': 0, '0x12': 0 }, activeNodes: ['R2', 'ram', '0x10'], srcNode: 'R2', dstNode: 'ram' })
+          },
+          {
+            chip: '6 Recap', tag: 'Recap',
+            heading: 'Three addressing modes in 3 lines of assembly',
+            body: 'You just traced an immediate load (<code>{V}</code>), a register-to-register copy (<code>R1 -> R2</code>), and a memory store (<code>RAM[0x10]</code>). Try dragging the slider below to test another number!',
+            calloutLabel: 'Key takeaway',
+            callout: 'Assembly syntax always follows: OPCODE DESTINATION, SOURCE — read it right-to-left as "copy source into destination".',
+            line: 3,
+            state: (v) => ({ pc: '0x04', ir: 'HLT', bus: 'Halted', busPath: 'regs-ram', cycles: 7, regs: { R0: 0, R1: v, R2: v, R3: 0, SP: 255 }, flags: { Z: 0, N: 0, C: 0 }, alu: { a: '-', b: '-', op: 'IDLE', out: '-' }, ram: { '0x10': v, '0x11': 0, '0x12': 0 }, activeNodes: ['R1', 'R2', '0x10'], srcNode: null, dstNode: null })
+          }
+        ]
+      },
+      {
+        id: 'fetch-decode-execute',
+        chapter: '01. CPU Foundations',
+        chapterNum: '01',
+        title: 'Fetch-Decode-Execute Cycle',
+        time: '5 min',
+        level: 'Beginner',
+        hook: 'Every program you have ever run — from games to browsers — is just this 3-beat heartbeat repeating billions of times per second.',
+        interactive: null,
+        learnList: [
+          'How the Program Counter (PC) tracks where execution is',
+          'Why Fetch reads binary bits from RAM into the IR',
+          'How the Control Unit decodes opcodes into electrical control lines',
+          'How PC auto-increments so the next instruction runs seamlessly'
+        ],
+        code: [
+          'MOV R0, 10     ; 0x00: load 10 into R0',
+          'ADD R0, 5      ; 0x01: add 5 to R0',
+          'HLT            ; 0x02: stop'
+        ],
+        steps: [
+          {
+            chip: '1 PC Points', tag: 'Fetch',
+            heading: 'Step 1: PC puts address 0x00 on the Address Bus',
+            body: 'When the CPU wakes up, the Program Counter (<code>PC</code>) holds <code>0x00</code>. It sends that address to RAM to ask: "What is the first instruction?"',
+            calloutLabel: 'Key idea',
+            callout: 'The CPU has no big-picture view of your code — it only ever sees the single address inside PC.',
+            line: 0,
+            state: () => ({ pc: '0x00', ir: '—', bus: 'ADDR: 0x00 -> RAM', busPath: 'cu-ram', cycles: 1, regs: { R0: 0, R1: 0, R2: 0, R3: 0, SP: 255 }, flags: { Z: 0, N: 0, C: 0 }, alu: { a: '-', b: '-', op: 'IDLE', out: '-' }, ram: { '0x10': 0, '0x11': 0, '0x12': 0 }, activeNodes: ['pc', 'ram'], srcNode: 'cu', dstNode: 'ram' })
+          },
+          {
+            chip: '2 Fetch IR', tag: 'Fetch',
+            heading: 'RAM replies with the instruction bits into IR',
+            body: 'RAM returns the encoded bytes for <code>MOV R0, 10</code> over the Data Bus into the Instruction Register (<code>IR</code>). At the same time, <code>PC</code> increments to <code>0x01</code>.',
+            calloutLabel: 'Notice',
+            callout: 'PC increments right during Fetch so it is already pointing at the next instruction before Execute even finishes.',
+            line: 0,
+            state: () => ({ pc: '0x01', ir: 'MOV R0, 10', bus: 'INST -> IR', busPath: 'ram-cu', cycles: 2, regs: { R0: 0, R1: 0, R2: 0, R3: 0, SP: 255 }, flags: { Z: 0, N: 0, C: 0 }, alu: { a: '-', b: '-', op: 'IDLE', out: '-' }, ram: { '0x10': 0, '0x11': 0, '0x12': 0 }, activeNodes: ['cu', 'ir'], srcNode: 'ram', dstNode: 'cu' })
+          },
+          {
+            chip: '3 Decode', tag: 'Decode',
+            heading: 'Control Unit decodes the opcode into hardware switches',
+            body: 'The Decoder reads the opcode bits inside <code>IR</code> and translates <code>MOV R0, 10</code> into physical control signals: route constant <code>10</code> to the bus and enable write on <code>R0</code>.',
+            calloutLabel: 'Under the hood',
+            callout: 'Decoding is pure combinational logic gates — tiny wires turning on and off in picoseconds.',
+            line: 0,
+            state: () => ({ pc: '0x01', ir: 'MOV R0, 10', bus: 'DECODE: WR_R0', busPath: 'cu-regs', cycles: 3, regs: { R0: 0, R1: 0, R2: 0, R3: 0, SP: 255 }, flags: { Z: 0, N: 0, C: 0 }, alu: { a: '-', b: '-', op: 'IDLE', out: '-' }, ram: { '0x10': 0, '0x11': 0, '0x12': 0 }, activeNodes: ['cu', 'R0'], srcNode: 'cu', dstNode: 'R0' })
+          },
+          {
+            chip: '4 Execute', tag: 'Execute',
+            heading: 'R0 latches 10 — cycle 1 complete!',
+            body: '<code>R0</code> now holds <code>10</code>. The Control Unit immediately loops back to Fetch using the updated <code>PC = 0x01</code>.',
+            calloutLabel: 'Clock speed',
+            callout: 'A 3 GHz CPU ticks 3 billion times a second — modern CPUs even overlap Fetch, Decode, and Execute using pipelining.',
+            line: 0,
+            state: () => ({ pc: '0x01', ir: 'MOV R0, 10', bus: 'DATA: 10 -> R0', busPath: 'cu-regs', cycles: 4, regs: { R0: 10, R1: 0, R2: 0, R3: 0, SP: 255 }, flags: { Z: 0, N: 0, C: 0 }, alu: { a: '-', b: '-', op: 'IDLE', out: '-' }, ram: { '0x10': 0, '0x11': 0, '0x12': 0 }, activeNodes: ['R0'], srcNode: 'cu', dstNode: 'R0' })
+          },
+          {
+            chip: '5 Next Cycle', tag: 'Execute',
+            heading: 'Second cycle fetches & executes ADD R0, 5',
+            body: 'Now <code>PC = 0x01</code> fetches <code>ADD R0, 5</code>. The ALU receives <code>10</code> and <code>5</code>, computes <code>15</code>, and writes <code>15</code> back into <code>R0</code>.',
+            calloutLabel: 'Key idea',
+            callout: 'Notice how the same bus and ALU are reused every cycle — only the control signals change.',
+            line: 1,
+            state: () => ({ pc: '0x02', ir: 'ADD R0, 5', bus: 'ALU(15) -> R0', busPath: 'alu-regs', cycles: 7, regs: { R0: 15, R1: 0, R2: 0, R3: 0, SP: 255 }, flags: { Z: 0, N: 0, C: 0 }, alu: { a: '10', b: '5', op: 'ADD', out: '15' }, ram: { '0x10': 0, '0x11': 0, '0x12': 0 }, activeNodes: ['alu', 'R0'], srcNode: 'alu', dstNode: 'R0' })
+          }
+        ]
+      },
+      {
+        id: 'registers-vs-ram',
+        chapter: '01. CPU Foundations',
+        chapterNum: '01',
+        title: 'Registers & Memory (LOAD / STORE)',
+        time: '6 min',
+        level: 'Beginner',
+        hook: 'Why not do math directly in RAM? Because RAM is 100x slower than CPU registers — LOAD brings data close, STORE puts it back.',
+        interactive: { type: 'slider', label: 'Initial value in RAM[0x10]', min: 5, max: 50, defaultVal: 20, key: 'ramVal' },
+        learnList: [
+          'The speed gap between CPU registers (~0.3 ns) and RAM (~60 ns)',
+          'How LOAD R0, [0x10] fetches a byte from an address into a register',
+          'How STORE [0x11], R0 writes a computed result back to RAM'
+        ],
+        code: [
+          'LOAD R0, [0x10]  ; read RAM[0x10] ({V}) into R0',
+          'ADD R0, 10       ; fast 1-cycle register math',
+          'STORE [0x11], R0 ; save result back to RAM[0x11]'
+        ],
+        steps: [
+          {
+            chip: '1 Data in RAM', tag: 'Problem',
+            heading: 'Your data starts out in main memory (RAM[0x10])',
+            body: 'RAM holds gigabytes of data, but sits physically off the CPU core. Right now, cell <code>0x10</code> holds <code>{V}</code> while registers are empty.',
+            calloutLabel: 'Analogy',
+            callout: 'Think of RAM as a bookshelf across the room and Registers as the 4 sticky notes on your desk.',
+            line: 0,
+            state: (v) => ({ pc: '0x00', ir: 'LOAD R0, [0x10]', bus: 'Idle', busPath: 'ram-cu', cycles: 1, regs: { R0: 0, R1: 0, R2: 0, R3: 0, SP: 255 }, flags: { Z: 0, N: 0, C: 0 }, alu: { a: '-', b: '-', op: 'IDLE', out: '-' }, ram: { '0x10': v, '0x11': 0, '0x12': 0 }, activeNodes: ['ram', '0x10'], srcNode: null, dstNode: null })
+          },
+          {
+            chip: '2 LOAD Bus', tag: 'Memory Read',
+            heading: 'LOAD R0, [0x10] pulls {V} over the Data Bus',
+            body: 'The square brackets <code>[0x10]</code> mean "go to memory address 0x10". RAM places <code>{V}</code> on the Data Bus and <code>R0</code> latches it.',
+            calloutLabel: 'Syntax tip',
+            callout: 'No brackets = the literal number (16). Square brackets [0x10] = the value stored AT address 0x10.',
+            line: 0,
+            state: (v) => ({ pc: '0x01', ir: 'LOAD R0, [0x10]', bus: `RAM[0x10](${v}) -> R0`, busPath: 'ram-regs', cycles: 4, regs: { R0: v, R1: 0, R2: 0, R3: 0, SP: 255 }, flags: { Z: 0, N: 0, C: 0 }, alu: { a: '-', b: '-', op: 'IDLE', out: '-' }, ram: { '0x10': v, '0x11': 0, '0x12': 0 }, activeNodes: ['ram', 'R0'], srcNode: 'ram', dstNode: 'R0' })
+          },
+          {
+            chip: '3 Fast Math', tag: 'ALU',
+            heading: 'ADD R0, 10 runs at full CPU speed',
+            body: 'Now that <code>{V}</code> is inside <code>R0</code>, the ALU adds <code>10</code> in a single clock cycle, storing <code>{V+10}</code> back in <code>R0</code>.',
+            calloutLabel: 'Notice',
+            callout: 'RAM[0x10] still holds the original {V} until we explicitly write back.',
+            line: 1,
+            state: (v) => ({ pc: '0x02', ir: 'ADD R0, 10', bus: `ALU(${v+10}) -> R0`, busPath: 'alu-regs', cycles: 5, regs: { R0: v + 10, R1: 0, R2: 0, R3: 0, SP: 255 }, flags: { Z: 0, N: 0, C: 0 }, alu: { a: String(v), b: '10', op: 'ADD', out: String(v + 10) }, ram: { '0x10': v, '0x11': 0, '0x12': 0 }, activeNodes: ['alu', 'R0'], srcNode: 'alu', dstNode: 'R0' })
+          },
+          {
+            chip: '4 STORE Back', tag: 'Memory Write',
+            heading: 'STORE [0x11], R0 persists {V+10} in RAM',
+            body: 'Finally, <code>STORE [0x11], R0</code> writes <code>{V+10}</code> into RAM cell <code>0x11</code>. This Load-Modify-Store rhythm is the backbone of ARM and RISC-V CPUs.',
+            calloutLabel: 'Key idea',
+            callout: 'Load from RAM -> Compute in Registers -> Store back to RAM.',
+            line: 2,
+            state: (v) => ({ pc: '0x03', ir: 'STORE [0x11], R0', bus: `R0(${v+10}) -> RAM[0x11]`, busPath: 'regs-ram', cycles: 8, regs: { R0: v + 10, R1: 0, R2: 0, R3: 0, SP: 255 }, flags: { Z: 0, N: 0, C: 0 }, alu: { a: '-', b: '-', op: 'IDLE', out: '-' }, ram: { '0x10': v, '0x11': v + 10, '0x12': 0 }, activeNodes: ['R0', 'ram', '0x11'], srcNode: 'R0', dstNode: 'ram' })
+          }
+        ]
+      },
+      {
+        id: 'add-sub-alu',
+        chapter: '02. Arithmetic & Logic',
+        chapterNum: '02',
+        title: 'ADD, SUB & the ALU',
+        time: '6 min',
+        level: 'Beginner',
+        hook: 'Watch operands flow into the ALU, compute a result, overwrite the destination register, and flip CPU status flags.',
+        interactive: { type: 'slider', label: 'Value of R1 (subtracted at step 4)', min: 1, max: 20, defaultVal: 12, key: 'subVal' },
+        learnList: [
+          'How two-operand instructions (ADD R0, R1) overwrite the first register',
+          'How the ALU computes results and updates Z (Zero) and N (Negative) flags',
+          'Why setting R0 - R1 = 0 lights up the Zero flag (Z=1)'
+        ],
+        code: [
+          'MOV R0, 7      ; R0 = 7',
+          'MOV R1, {V}    ; R1 = {V}',
+          'ADD R0, 5      ; R0 = 7 + 5 = 12',
+          'SUB R0, R1     ; R0 = 12 - {V} (updates Z & N!)'
+        ],
+        steps: [
+          {
+            chip: '1 Load Operands', tag: 'Setup',
+            heading: 'Place 7 into R0 and {V} into R1',
+            body: 'First we populate <code>R0 = 7</code> and <code>R1 = {V}</code> using <code>MOV</code>. Both registers are now wired into the ALU\'s input multiplexers.',
+            calloutLabel: 'Key idea',
+            callout: 'In 2-operand assembly (like x86), ADD R0, 5 means R0 = R0 + 5.',
+            line: 1,
+            state: (v) => ({ pc: '0x02', ir: `MOV R1, ${v}`, bus: `DATA: ${v} -> R1`, busPath: 'cu-regs', cycles: 2, regs: { R0: 7, R1: v, R2: 0, R3: 0, SP: 255 }, flags: { Z: 0, N: 0, C: 0 }, alu: { a: '-', b: '-', op: 'IDLE', out: '-' }, ram: { '0x10': 0, '0x11': 0, '0x12': 0 }, activeNodes: ['R0', 'R1'], srcNode: 'cu', dstNode: 'R1' })
+          },
+          {
+            chip: '2 Feed ALU', tag: 'ALU Input',
+            heading: 'ADD R0, 5 sends R0 (7) and 5 into the ALU',
+            body: 'The Control Unit routes <code>R0</code> into ALU input A and immediate <code>5</code> into input B, selecting the hardware adder circuit.',
+            calloutLabel: 'Hardware view',
+            callout: 'Inside the ALU, a chain of full-adder logic gates sums all bits in parallel.',
+            line: 2,
+            state: (v) => ({ pc: '0x03', ir: 'ADD R0, 5', bus: 'R0(7) + 5 -> ALU', busPath: 'regs-alu', cycles: 3, regs: { R0: 7, R1: v, R2: 0, R3: 0, SP: 255 }, flags: { Z: 0, N: 0, C: 0 }, alu: { a: '7', b: '5', op: 'ADD', out: '12' }, ram: { '0x10': 0, '0x11': 0, '0x12': 0 }, activeNodes: ['R0', 'alu'], srcNode: 'R0', dstNode: 'alu' })
+          },
+          {
+            chip: '3 Write Back', tag: 'Writeback',
+            heading: 'ALU writes 12 back into R0',
+            body: 'The result <code>12</code> travels back into <code>R0</code>, overwriting the old <code>7</code>. Since 12 is non-zero and positive, <code>Z=0</code> and <code>N=0</code>.',
+            calloutLabel: 'Notice',
+            callout: 'If you still needed the original 7, you would MOV R2, R0 before running ADD.',
+            line: 2,
+            state: (v) => ({ pc: '0x03', ir: 'ADD R0, 5', bus: 'ALU(12) -> R0', busPath: 'alu-regs', cycles: 4, regs: { R0: 12, R1: v, R2: 0, R3: 0, SP: 255 }, flags: { Z: 0, N: 0, C: 0 }, alu: { a: '7', b: '5', op: 'ADD', out: '12' }, ram: { '0x10': 0, '0x11': 0, '0x12': 0 }, activeNodes: ['alu', 'R0'], srcNode: 'alu', dstNode: 'R0' })
+          },
+          {
+            chip: '4 SUB & Flags', tag: 'Flags Update',
+            heading: 'SUB R0, R1 computes 12 - {V} and flips FLAGS',
+            body: 'Now the ALU subtracts <code>R1 ({V})</code> from <code>R0 (12)</code>, producing <code>{12-V}</code>. Watch the <code>FLAGS</code> box: if the result is 0, <code>Z</code> turns 1; if negative, <code>N</code> turns 1!',
+            calloutLabel: 'Experiment',
+            callout: 'Drag the slider below to 12 to see Z=1 light up, or above 12 to see N=1 (Negative)!',
+            line: 3,
+            state: (v) => {
+              const res = 12 - v;
+              return { pc: '0x04', ir: 'SUB R0, R1', bus: `ALU(${res}) -> R0`, busPath: 'alu-regs', cycles: 5, regs: { R0: res, R1: v, R2: 0, R3: 0, SP: 255 }, flags: { Z: res === 0 ? 1 : 0, N: res < 0 ? 1 : 0, C: res < 0 ? 1 : 0 }, alu: { a: '12', b: String(v), op: 'SUB', out: String(res) }, ram: { '0x10': 0, '0x11': 0, '0x12': 0 }, activeNodes: ['alu', 'flags', 'R0'], srcNode: 'alu', dstNode: 'R0' };
+            }
+          }
+        ]
+      },
+      {
+        id: 'cmp-and-flags',
+        chapter: '02. Arithmetic & Logic',
+        chapterNum: '02',
+        title: 'CMP & CPU Flags',
+        time: '5 min',
+        level: 'Beginner',
+        hook: 'How does a CPU check if R0 == R1 without destroying R0? With CMP — a secret subtraction that throws away the answer and keeps only the flags.',
+        interactive: { type: 'slider', label: 'Compare R0 (10) against R1', min: 5, max: 15, defaultVal: 10, key: 'cmpVal' },
+        learnList: [
+          'How CMP R0, R1 computes R0 - R1 inside the ALU',
+          'Why R0 stays completely untouched after CMP',
+          'How Z=1 means equal and N=1 means less than'
+        ],
+        code: [
+          'MOV R0, 10     ; target value',
+          'MOV R1, {V}    ; test value',
+          'CMP R0, R1     ; compute 10 - {V}, discard result, set FLAGS',
+          'JZ equal_lbl   ; jump only if Z == 1'
+        ],
+        steps: [
+          {
+            chip: '1 Problem', tag: 'Problem',
+            heading: 'We want to test R0 == R1 without losing R0',
+            body: 'If we used <code>SUB R0, R1</code>, we would find out whether they match, but we would wipe out <code>R0</code>. Assembly solves this with <code>CMP</code>.',
+            calloutLabel: 'Key idea',
+            callout: 'CMP is literally SUB with the register write-back wire disconnected.',
+            line: 1,
+            state: (v) => ({ pc: '0x02', ir: `MOV R1, ${v}`, bus: `R0=10, R1=${v}`, busPath: 'regs-alu', cycles: 2, regs: { R0: 10, R1: v, R2: 0, R3: 0, SP: 255 }, flags: { Z: 0, N: 0, C: 0 }, alu: { a: '-', b: '-', op: 'IDLE', out: '-' }, ram: { '0x10': 0, '0x11': 0, '0x12': 0 }, activeNodes: ['R0', 'R1'], srcNode: null, dstNode: null })
+          },
+          {
+            chip: '2 ALU Compare', tag: 'Mechanism',
+            heading: 'CMP R0, R1 subtracts inside the ALU and discards output',
+            body: 'The ALU computes <code>10 - {V} = {10-V}</code>. Instead of writing back to <code>R0</code>, only the <code>FLAGS</code> latch updates. Notice <code>R0</code> is still <code>10</code>!',
+            calloutLabel: 'Read the flags',
+            callout: 'Z=1 means R0 == R1. N=1 means R0 < R1. Z=0 and N=0 means R0 > R1.',
+            line: 2,
+            state: (v) => {
+              const d = 10 - v;
+              return { pc: '0x03', ir: 'CMP R0, R1', bus: `ALU: 10 - ${v} -> FLAGS`, busPath: 'regs-alu', cycles: 3, regs: { R0: 10, R1: v, R2: 0, R3: 0, SP: 255 }, flags: { Z: d === 0 ? 1 : 0, N: d < 0 ? 1 : 0, C: d < 0 ? 1 : 0 }, alu: { a: '10', b: String(v), op: 'CMP', out: String(d) }, ram: { '0x10': 0, '0x11': 0, '0x12': 0 }, activeNodes: ['alu', 'flags'], srcNode: 'regs', dstNode: 'alu' };
+            }
+          },
+          {
+            chip: '3 Conditional Check', tag: 'Branching',
+            heading: 'JZ checks the Z flag to decide whether to jump',
+            body: 'Now <code>JZ equal_lbl</code> inspects the <code>Z</code> bit. When <code>R1 = 10</code>, <code>Z = 1</code> so the branch is taken! Slide R1 to 8 or 14 to watch the decision flip.',
+            calloutLabel: 'Why this matters',
+            callout: 'Every if/else statement in Python, Java, or C compiles down to a CMP followed by a conditional jump.',
+            line: 3,
+            state: (v) => {
+              const d = 10 - v;
+              const taken = d === 0;
+              return { pc: taken ? '0x08' : '0x04', ir: 'JZ equal_lbl', bus: taken ? 'BRANCH TAKEN -> 0x08' : 'NOT TAKEN -> 0x04', busPath: taken ? 'cu-ram' : null, cycles: 4, regs: { R0: 10, R1: v, R2: 0, R3: 0, SP: 255 }, flags: { Z: taken ? 1 : 0, N: d < 0 ? 1 : 0, C: d < 0 ? 1 : 0 }, alu: { a: '10', b: String(v), op: 'CMP', out: String(d) }, ram: { '0x10': 0, '0x11': 0, '0x12': 0 }, activeNodes: ['pc', 'flags'], srcNode: 'flags', dstNode: 'pc' };
+            }
+          }
+        ]
+      },
+      {
+        id: 'bitwise-shifts',
+        chapter: '02. Arithmetic & Logic',
+        chapterNum: '02',
+        title: 'Bitwise Ops & Shifts',
+        time: '5 min',
+        level: 'Intermediate',
+        hook: 'Assembly lets you reach straight into individual 1s and 0s — masking flags with AND or multiplying by 2 in one cycle with SHL.',
+        interactive: { type: 'slider', label: 'Start value in R0 (decimal)', min: 1, max: 30, defaultVal: 6, key: 'bitVal' },
+        learnList: [
+          'How SHL (Shift Left) multiplies by 2 in 1 clock cycle',
+          'How AND masks out unwanted bits (like checking even vs odd)',
+          'Why XOR R0, R0 is the classic assembly trick to zero a register'
+        ],
+        code: [
+          'MOV R0, {V}    ; binary input',
+          'SHL R0, 1      ; shift bits left -> {V*2}',
+          'AND R0, 1      ; test lowest bit (even/odd)',
+          'XOR R0, R0     ; fast zero-out -> R0 = 0'
+        ],
+        steps: [
+          {
+            chip: '1 Load Bits', tag: 'Binary',
+            heading: 'Inside R0, {V} is stored as pure binary bits',
+            body: 'Registers do not know decimal. The number <code>{V}</code> lives in <code>R0</code> as 8 electrical high/low voltage wires.',
+            calloutLabel: 'Key idea',
+            callout: 'Bitwise instructions operate on all 8 bits simultaneously in a single clock cycle.',
+            line: 0,
+            state: (v) => ({ pc: '0x01', ir: `MOV R0, ${v}`, bus: `BIN: ${v.toString(2).padStart(8,'0')}`, busPath: 'cu-regs', cycles: 1, regs: { R0: v, R1: 0, R2: 0, R3: 0, SP: 255 }, flags: { Z: 0, N: 0, C: 0 }, alu: { a: '-', b: '-', op: 'IDLE', out: '-' }, ram: { '0x10': 0, '0x11': 0, '0x12': 0 }, activeNodes: ['R0'], srcNode: 'cu', dstNode: 'R0' })
+          },
+          {
+            chip: '2 Shift Left', tag: 'SHL',
+            heading: 'SHL R0, 1 slides every bit left — instant multiply by 2!',
+            body: 'Shifting <code>{V}</code> left by 1 inserts a <code>0</code> on the right, turning <code>{V}</code> into <code>{V*2}</code> without needing a slow multiplier circuit.',
+            calloutLabel: 'Compiler trick',
+            callout: 'Compilers automatically turn x * 2, x * 4, and x * 8 into SHL instructions because shifting takes 1 cycle.',
+            line: 1,
+            state: (v) => ({ pc: '0x02', ir: 'SHL R0, 1', bus: `ALU(${v*2}) -> R0`, busPath: 'alu-regs', cycles: 2, regs: { R0: v * 2, R1: 0, R2: 0, R3: 0, SP: 255 }, flags: { Z: 0, N: 0, C: 0 }, alu: { a: String(v), b: '1', op: 'SHL', out: String(v * 2) }, ram: { '0x10': 0, '0x11': 0, '0x12': 0 }, activeNodes: ['alu', 'R0'], srcNode: 'alu', dstNode: 'R0' })
+          },
+          {
+            chip: '3 Mask with AND', tag: 'AND',
+            heading: 'AND R0, 1 isolates the last bit',
+            body: 'Because we just doubled <code>R0</code>, it is guaranteed even, so its last bit is <code>0</code>. <code>AND R0, 1</code> clears every other bit and lights up <code>Z=1</code>.',
+            calloutLabel: 'Notice',
+            callout: 'Bitmasking with AND is how operating systems and embedded code check hardware status bits.',
+            line: 2,
+            state: (v) => ({ pc: '0x03', ir: 'AND R0, 1', bus: 'ALU(0) -> R0, Z=1', busPath: 'alu-regs', cycles: 3, regs: { R0: 0, R1: 0, R2: 0, R3: 0, SP: 255 }, flags: { Z: 1, N: 0, C: 0 }, alu: { a: String(v * 2), b: '1', op: 'AND', out: '0' }, ram: { '0x10': 0, '0x11': 0, '0x12': 0 }, activeNodes: ['alu', 'flags', 'R0'], srcNode: 'alu', dstNode: 'R0' })
+          },
+          {
+            chip: '4 XOR Zeroing', tag: 'Idiom',
+            heading: 'XOR R0, R0 clears a register in zero extra bytes',
+            body: 'Any bit XORed with itself is always <code>0</code>. Real x86/ARM compilers prefer <code>XOR R0, R0</code> over <code>MOV R0, 0</code> because the instruction is smaller and faster.',
+            calloutLabel: 'Pro idiom',
+            callout: 'When you read disassembled code and see XOR EAX, EAX, read it as "EAX = 0".',
+            line: 3,
+            state: () => ({ pc: '0x04', ir: 'XOR R0, R0', bus: 'R0 ^ R0 = 0', busPath: 'alu-regs', cycles: 4, regs: { R0: 0, R1: 0, R2: 0, R3: 0, SP: 255 }, flags: { Z: 1, N: 0, C: 0 }, alu: { a: '0', b: '0', op: 'XOR', out: '0' }, ram: { '0x10': 0, '0x11': 0, '0x12': 0 }, activeNodes: ['alu', 'R0'], srcNode: 'alu', dstNode: 'R0' })
+          }
+        ]
+      },
+      {
+        id: 'jumps-and-loops',
+        chapter: '03. Control Flow & Stack',
+        chapterNum: '03',
+        title: 'Jumps & Loops (JMP / JNZ)',
+        time: '7 min',
+        level: 'Intermediate',
+        hook: 'Hardware has no "for" or "while" keyword — loops happen when a jump instruction overwrites the Program Counter (PC) backwards.',
+        interactive: null,
+        learnList: [
+          'How labels (loop:) are just human-friendly names for RAM addresses',
+          'How JNZ (Jump if Not Zero) rewinds PC to repeat instructions',
+          'How the loop exits naturally the instant Z becomes 1'
+        ],
+        code: [
+          'MOV R0, 3      ; 0x00: countdown counter = 3',
+          'MOV R1, 0      ; 0x01: sum = 0',
+          'loop:          ; label -> address 0x02',
+          'ADD R1, R0     ; 0x02: sum += counter',
+          'SUB R0, 1      ; 0x03: counter-- (sets Z when 0)',
+          'JNZ loop       ; 0x04: if Z == 0, set PC = 0x02',
+          'HLT            ; 0x05: done! R1 = 6'
+        ],
+        steps: [
+          {
+            chip: '1 Init Loop', tag: 'Setup',
+            heading: 'Set counter R0 = 3 and accumulator R1 = 0',
+            body: 'Before entering <code>loop:</code>, we initialize <code>R0 = 3</code> (our loop counter) and <code>R1 = 0</code> (our running sum).',
+            calloutLabel: 'Key idea',
+            callout: 'Labels like loop: are not instructions — the assembler replaces them with their exact memory address (0x02).',
+            line: 1,
+            state: () => ({ pc: '0x02', ir: 'MOV R1, 0', bus: 'Init R0=3, R1=0', busPath: 'cu-regs', cycles: 2, regs: { R0: 3, R1: 0, R2: 0, R3: 0, SP: 255 }, flags: { Z: 0, N: 0, C: 0 }, alu: { a: '-', b: '-', op: 'IDLE', out: '-' }, ram: { '0x10': 0, '0x11': 0, '0x12': 0 }, activeNodes: ['R0', 'R1'], srcNode: 'cu', dstNode: 'R1' })
+          },
+          {
+            chip: '2 Pass 1 (R0=3)', tag: 'Iteration 1',
+            heading: 'Add R0 (3) to R1, then decrement R0 to 2',
+            body: '<code>ADD R1, R0</code> makes <code>R1 = 3</code>. Then <code>SUB R0, 1</code> drops <code>R0</code> to <code>2</code>. Since 2 is not zero, <code>Z = 0</code>.',
+            calloutLabel: 'Notice',
+            callout: 'Counting down to 0 saves a separate CMP instruction because SUB automatically sets the Z flag!',
+            line: 4,
+            state: () => ({ pc: '0x04', ir: 'SUB R0, 1', bus: 'R0: 3 -> 2 (Z=0)', busPath: 'alu-regs', cycles: 4, regs: { R0: 2, R1: 3, R2: 0, R3: 0, SP: 255 }, flags: { Z: 0, N: 0, C: 0 }, alu: { a: '3', b: '1', op: 'SUB', out: '2' }, ram: { '0x10': 0, '0x11': 0, '0x12': 0 }, activeNodes: ['alu', 'R0', 'R1'], srcNode: 'alu', dstNode: 'R0' })
+          },
+          {
+            chip: '3 JNZ Rewinds PC', tag: 'Branch',
+            heading: 'JNZ sees Z=0 and rewrites PC back to 0x02!',
+            body: 'Instead of moving to <code>0x05</code>, <code>JNZ loop</code> overwrites <code>PC = 0x02</code>. The CPU jumps backward to repeat the loop body.',
+            calloutLabel: 'Key idea',
+            callout: 'A jump is literally just MOV PC, target_address.',
+            line: 5,
+            state: () => ({ pc: '0x02', ir: 'JNZ loop', bus: 'PC <- 0x02 (LOOP)', busPath: 'cu-ram', cycles: 5, regs: { R0: 2, R1: 3, R2: 0, R3: 0, SP: 255 }, flags: { Z: 0, N: 0, C: 0 }, alu: { a: '-', b: '-', op: 'IDLE', out: '-' }, ram: { '0x10': 0, '0x11': 0, '0x12': 0 }, activeNodes: ['pc', 'flags'], srcNode: 'flags', dstNode: 'pc' })
+          },
+          {
+            chip: '4 Pass 2 (R0=2)', tag: 'Iteration 2',
+            heading: 'R1 becomes 5, R0 drops to 1, JNZ loops again',
+            body: 'Second pass adds <code>2</code> to <code>R1</code> (now <code>5</code>) and decrements <code>R0</code> to <code>1</code>. <code>Z</code> is still <code>0</code>, so <code>JNZ</code> rewinds <code>PC</code> to <code>0x02</code> once more.',
+            calloutLabel: 'Trace',
+            callout: 'R1 tracks the cumulative sum: 0 -> 3 -> 5.',
+            line: 4,
+            state: () => ({ pc: '0x02', ir: 'JNZ loop', bus: 'R1=5, R0=1 -> LOOP', busPath: 'alu-regs', cycles: 8, regs: { R0: 1, R1: 5, R2: 0, R3: 0, SP: 255 }, flags: { Z: 0, N: 0, C: 0 }, alu: { a: '2', b: '1', op: 'SUB', out: '1' }, ram: { '0x10': 0, '0x11': 0, '0x12': 0 }, activeNodes: ['R0', 'R1', 'pc'], srcNode: 'alu', dstNode: 'R0' })
+          },
+          {
+            chip: '5 Pass 3 -> Z=1', tag: 'Exit Condition',
+            heading: 'R1 reaches 6, R0 hits 0, and Z flips to 1!',
+            body: 'Final pass adds <code>1</code> to <code>R1</code> (<code>6</code>). Then <code>SUB R0, 1</code> produces <code>0</code>, lighting up <code>Z = 1</code>.',
+            calloutLabel: 'Watch FLAGS',
+            callout: 'Z = 1 is the stop signal that breaks the loop.',
+            line: 4,
+            state: () => ({ pc: '0x04', ir: 'SUB R0, 1', bus: 'R0: 1 -> 0 (Z=1!)', busPath: 'alu-regs', cycles: 10, regs: { R0: 0, R1: 6, R2: 0, R3: 0, SP: 255 }, flags: { Z: 1, N: 0, C: 0 }, alu: { a: '1', b: '1', op: 'SUB', out: '0' }, ram: { '0x10': 0, '0x11': 0, '0x12': 0 }, activeNodes: ['alu', 'flags', 'R0'], srcNode: 'alu', dstNode: 'flags' })
+          },
+          {
+            chip: '6 Fall Through', tag: 'Done',
+            heading: 'JNZ does NOT jump — CPU reaches HLT with R1 = 6',
+            body: 'Because <code>Z == 1</code>, <code>JNZ loop</code> does nothing and execution falls through to <code>0x05 (HLT)</code>. You just computed 3 + 2 + 1 = 6 in pure assembly!',
+            calloutLabel: 'Try it yourself',
+            callout: 'Open the Code Lab tab above to edit this exact loop and run it with any starting number.',
+            line: 6,
+            state: () => ({ pc: '0x05', ir: 'HLT', bus: 'Halted · R1 = 6', busPath: null, cycles: 11, regs: { R0: 0, R1: 6, R2: 0, R3: 0, SP: 255 }, flags: { Z: 1, N: 0, C: 0 }, alu: { a: '-', b: '-', op: 'IDLE', out: '-' }, ram: { '0x10': 0, '0x11': 0, '0x12': 0 }, activeNodes: ['R1'], srcNode: null, dstNode: null })
+          }
+        ]
+      },
+      {
+        id: 'the-stack',
+        chapter: '03. Control Flow & Stack',
+        chapterNum: '03',
+        title: 'The Stack (PUSH / POP)',
+        time: '6 min',
+        level: 'Intermediate',
+        hook: 'Only 4 registers, yet programs juggle hundreds of variables? The Stack is a Last-In-First-Out scratchpad in high RAM tracked by SP.',
+        interactive: null,
+        learnList: [
+          'Why the Stack Pointer (SP) starts at the top of RAM (0xFF) and grows downward',
+          'How PUSH decrements SP and writes a register to RAM',
+          'How POP reads RAM back into a register and increments SP (LIFO order)'
+        ],
+        code: [
+          'MOV R0, 11     ; R0 = 11',
+          'MOV R1, 99     ; R1 = 99',
+          'PUSH R0        ; SP-- -> RAM[0xFE] = 11',
+          'PUSH R1        ; SP-- -> RAM[0xFD] = 99',
+          'POP R0         ; R0 = 99, SP++',
+          'POP R1         ; R1 = 11, SP++ (swapped!)'
+        ],
+        steps: [
+          {
+            chip: '1 Top of Stack', tag: 'Setup',
+            heading: 'SP starts at 0xFF (255), the top of RAM',
+            body: 'We load <code>R0 = 11</code> and <code>R1 = 99</code>. Notice <code>SP = 255 (0xFF)</code>. On almost all real CPUs, the stack grows <em>downward</em> toward lower addresses.',
+            calloutLabel: 'Key idea',
+            callout: 'Code grows upward from 0x00 while the stack grows downward from 0xFF so they have maximum room before colliding.',
+            line: 1,
+            state: () => ({ pc: '0x02', ir: 'MOV R1, 99', bus: 'SP = 0xFF (255)', busPath: 'regs-ram', cycles: 2, regs: { R0: 11, R1: 99, R2: 0, R3: 0, SP: 255 }, flags: { Z: 0, N: 0, C: 0 }, alu: { a: '-', b: '-', op: 'IDLE', out: '-' }, ram: { '0xFE': 0, '0xFD': 0, '0xFC': 0 }, activeNodes: ['R0', 'R1', 'SP'], srcNode: null, dstNode: null })
+          },
+          {
+            chip: '2 PUSH R0', tag: 'Push',
+            heading: 'PUSH R0 moves SP to 0xFE and stores 11',
+            body: '<code>PUSH R0</code> does two things in one instruction: first it subtracts 1 from <code>SP</code> (255 -> 254 / <code>0xFE</code>), then it writes <code>R0 (11)</code> onto the stack.',
+            calloutLabel: 'LIFO rule',
+            callout: 'Last In, First Out — just like stacking plates.',
+            line: 2,
+            state: () => ({ pc: '0x03', ir: 'PUSH R0', bus: 'R0(11) -> STACK[0xFE]', busPath: 'regs-ram', cycles: 4, regs: { R0: 11, R1: 99, R2: 0, R3: 0, SP: 254 }, flags: { Z: 0, N: 0, C: 0 }, alu: { a: '-', b: '-', op: 'IDLE', out: '-' }, ram: { '0xFE': 11, '0xFD': 0, '0xFC': 0 }, activeNodes: ['R0', 'SP', 'ram'], srcNode: 'R0', dstNode: 'ram' })
+          },
+          {
+            chip: '3 PUSH R1', tag: 'Push',
+            heading: 'PUSH R1 moves SP to 0xFD and stores 99 on top',
+            body: 'Now <code>SP</code> drops to <code>253 (0xFD)</code> and <code>99</code> lands on top of <code>11</code> in RAM.',
+            calloutLabel: 'Notice',
+            callout: 'Because 99 went in last, it is the very first value POP will hand back.',
+            line: 3,
+            state: () => ({ pc: '0x04', ir: 'PUSH R1', bus: 'R1(99) -> STACK[0xFD]', busPath: 'regs-ram', cycles: 6, regs: { R0: 11, R1: 99, R2: 0, R3: 0, SP: 253 }, flags: { Z: 0, N: 0, C: 0 }, alu: { a: '-', b: '-', op: 'IDLE', out: '-' }, ram: { '0xFE': 11, '0xFD': 99, '0xFC': 0 }, activeNodes: ['R1', 'SP', 'ram'], srcNode: 'R1', dstNode: 'ram' })
+          },
+          {
+            chip: '4 POP R0', tag: 'Pop',
+            heading: 'POP R0 reads 99 from 0xFD and bumps SP back up',
+            body: '<code>POP R0</code> reads the top of stack (<code>99</code>) into <code>R0</code>, then increments <code>SP</code> back to <code>254 (0xFE)</code>.',
+            calloutLabel: 'Watch R0',
+            callout: 'R0 just changed from 11 to 99 without needing a temporary third register!',
+            line: 4,
+            state: () => ({ pc: '0x05', ir: 'POP R0', bus: 'STACK[0xFD](99) -> R0', busPath: 'ram-regs', cycles: 8, regs: { R0: 99, R1: 99, R2: 0, R3: 0, SP: 254 }, flags: { Z: 0, N: 0, C: 0 }, alu: { a: '-', b: '-', op: 'IDLE', out: '-' }, ram: { '0xFE': 11, '0xFD': 99, '0xFC': 0 }, activeNodes: ['ram', 'R0', 'SP'], srcNode: 'ram', dstNode: 'R0' })
+          },
+          {
+            chip: '5 POP R1', tag: 'Swapped!',
+            heading: 'POP R1 reads 11 and restores SP to 0xFF',
+            body: '<code>POP R1</code> grabs <code>11</code> from <code>0xFE</code> and returns <code>SP</code> to <code>255</code>. <code>R0</code> and <code>R1</code> have cleanly swapped values!',
+            calloutLabel: 'Function calls',
+            callout: 'When you call a function (CALL), the CPU automatically PUSHes the return address onto this exact same stack.',
+            line: 5,
+            state: () => ({ pc: '0x06', ir: 'POP R1', bus: 'STACK[0xFE](11) -> R1', busPath: 'ram-regs', cycles: 10, regs: { R0: 99, R1: 11, R2: 0, R3: 0, SP: 255 }, flags: { Z: 0, N: 0, C: 0 }, alu: { a: '-', b: '-', op: 'IDLE', out: '-' }, ram: { '0xFE': 11, '0xFD': 99, '0xFC': 0 }, activeNodes: ['R0', 'R1', 'SP'], srcNode: 'ram', dstNode: 'R1' })
+          }
+        ]
+      },
+      {
+        id: 'writing-assembly-guide',
+        chapter: '04. Writing Real Assembly',
+        chapterNum: '04',
+        title: 'How to Write Assembly Step-by-Step',
+        time: '8 min',
+        level: 'Hands-on',
+        hook: 'Learn the exact 4-step mental blueprint for turning any high-level logic into clean, working assembly code.',
+        interactive: null,
+        learnList: [
+          'Step 1: Assign each variable to a dedicated register (Register Allocation)',
+          'Step 2: Initialize constants with MOV before any loop',
+          'Step 3: Write the loop body + decrement + conditional jump (JNZ)',
+          'Step 4: Store your final answer and HLT cleanly'
+        ],
+        code: [
+          '; Goal: multiply 4 * 3 using repeated addition',
+          'MOV R0, 4      ; R0 = multiplicand (4)',
+          'MOV R1, 3      ; R1 = counter (3 times)',
+          'MOV R2, 0      ; R2 = result accumulator',
+          'mul_loop:',
+          'ADD R2, R0     ; result += 4',
+          'SUB R1, 1      ; counter--',
+          'JNZ mul_loop   ; repeat while counter != 0',
+          'HLT            ; R2 now holds 12!'
+        ],
+        steps: [
+          {
+            chip: '1 Plan Registers', tag: 'Step 1',
+            heading: 'Rule 1: Map every variable to a register first',
+            body: 'In Python you name variables <code>a</code>, <code>count</code>, <code>total</code>. In assembly, pick registers upfront and comment them: <code>R0 = 4</code>, <code>R1 = count (3)</code>, <code>R2 = total (0)</code>.',
+            calloutLabel: 'Pro habit',
+            callout: 'Always write a semicolon comment on every line explaining what the register represents — future you will thank you.',
+            line: 1,
+            state: () => ({ pc: '0x00', ir: 'MOV R0, 4', bus: 'Plan: R0=4, R1=3, R2=0', busPath: 'cu-regs', cycles: 1, regs: { R0: 4, R1: 0, R2: 0, R3: 0, SP: 255 }, flags: { Z: 0, N: 0, C: 0 }, alu: { a: '-', b: '-', op: 'IDLE', out: '-' }, ram: { '0x10': 0, '0x11': 0, '0x12': 0 }, activeNodes: ['R0'], srcNode: 'cu', dstNode: 'R0' })
+          },
+          {
+            chip: '2 Initialize', tag: 'Step 2',
+            heading: 'Rule 2: Never assume a register starts at 0',
+            body: 'Always explicitly clear your accumulator with <code>MOV R2, 0</code> (or <code>XOR R2, R2</code>). Leftover garbage in registers is the #1 beginner assembly bug.',
+            calloutLabel: 'Gotcha',
+            callout: 'Registers keep whatever value the previous function left behind until you overwrite them.',
+            line: 3,
+            state: () => ({ pc: '0x03', ir: 'MOV R2, 0', bus: 'Init complete', busPath: 'cu-regs', cycles: 3, regs: { R0: 4, R1: 3, R2: 0, R3: 0, SP: 255 }, flags: { Z: 0, N: 0, C: 0 }, alu: { a: '-', b: '-', op: 'IDLE', out: '-' }, ram: { '0x10': 0, '0x11': 0, '0x12': 0 }, activeNodes: ['R0', 'R1', 'R2'], srcNode: 'cu', dstNode: 'R2' })
+          },
+          {
+            chip: '3 Loop Body', tag: 'Step 3',
+            heading: 'Rule 3: Place a label, do the work, then decrement',
+            body: 'Mark the top of the loop with <code>mul_loop:</code>. Add <code>R0</code> into <code>R2</code> (<code>0 + 4 = 4</code>), then run <code>SUB R1, 1</code> so <code>R1</code> drops from 3 to 2.',
+            calloutLabel: 'Pattern',
+            callout: 'Label -> Body -> Decrement -> JNZ Label. Memorize this 4-line loop skeleton — you will use it everywhere.',
+            line: 5,
+            state: () => ({ pc: '0x04', ir: 'ADD R2, R0', bus: 'R2: 0 + 4 = 4', busPath: 'alu-regs', cycles: 5, regs: { R0: 4, R1: 2, R2: 4, R3: 0, SP: 255 }, flags: { Z: 0, N: 0, C: 0 }, alu: { a: '0', b: '4', op: 'ADD', out: '4' }, ram: { '0x10': 0, '0x11': 0, '0x12': 0 }, activeNodes: ['alu', 'R2', 'R1'], srcNode: 'alu', dstNode: 'R2' })
+          },
+          {
+            chip: '4 Finish & HLT', tag: 'Step 4',
+            heading: 'After 3 passes, R1 hits 0 and R2 holds 12!',
+            body: 'Two more passes add <code>4</code> twice more (<code>4 -> 8 -> 12</code>). When <code>R1</code> hits <code>0</code>, <code>Z=1</code> stops <code>JNZ</code> and <code>HLT</code> finishes cleanly.',
+            calloutLabel: 'Your turn!',
+            callout: 'Switch to the Code Lab tab right now to write and step through your own assembly programs.',
+            line: 8,
+            state: () => ({ pc: '0x07', ir: 'HLT', bus: 'Done · 4 * 3 = 12', busPath: null, cycles: 12, regs: { R0: 4, R1: 0, R2: 12, R3: 0, SP: 255 }, flags: { Z: 1, N: 0, C: 0 }, alu: { a: '8', b: '4', op: 'ADD', out: '12' }, ram: { '0x10': 0, '0x11': 0, '0x12': 0 }, activeNodes: ['R2', 'flags'], srcNode: null, dstNode: null })
+          }
+        ]
+      }
+    ];
+
+    const CHEATSHEET_ITEMS = [
+      { syntax: 'MOV dst, src', title: 'Move (Copy) Data', desc: 'Copies an immediate number or register value into dst. Does not erase src or change flags.', hw: 'Bus: src -> dst (ALU idle)' },
+      { syntax: 'LOAD dst, [addr]', title: 'Load from RAM', desc: 'Reads the value stored at memory address addr into register dst.', hw: 'AddrBus=addr, DataBus: RAM -> dst' },
+      { syntax: 'STORE [addr], src', title: 'Store to RAM', desc: 'Writes register src out to main memory at address addr.', hw: 'AddrBus=addr, DataBus: src -> RAM' },
+      { syntax: 'ADD dst, src', title: 'Add', desc: 'Computes dst + src inside the ALU and writes the sum back into dst.', hw: 'ALU(ADD) -> dst, updates Z, N, C' },
+      { syntax: 'SUB dst, src', title: 'Subtract', desc: 'Computes dst - src inside the ALU and stores the result in dst.', hw: 'ALU(SUB) -> dst, updates Z, N, C' },
+      { syntax: 'CMP a, b', title: 'Compare', desc: 'Computes a - b inside the ALU and discards the answer, updating only FLAGS.', hw: 'ALU(SUB) -> FLAGS only (a unchanged)' },
+      { syntax: 'JMP label', title: 'Unconditional Jump', desc: 'Always overwrites the Program Counter (PC) with the address of label.', hw: 'PC <- addr(label)' },
+      { syntax: 'JZ / JNZ label', title: 'Conditional Jump', desc: 'Jumps to label if Zero flag is 1 (JZ) or if Zero flag is 0 (JNZ).', hw: 'If Z==1 (or 0): PC <- addr(label)' },
+      { syntax: 'PUSH src', title: 'Push onto Stack', desc: 'Decrements Stack Pointer (SP) by 1 and stores src at RAM[SP].', hw: 'SP = SP - 1; RAM[SP] = src' },
+      { syntax: 'POP dst', title: 'Pop from Stack', desc: 'Reads RAM[SP] into dst, then increments Stack Pointer (SP) by 1.', hw: 'dst = RAM[SP]; SP = SP + 1' },
+      { syntax: 'AND / OR / XOR', title: 'Bitwise Logic', desc: 'Applies bit-by-bit logic in 1 cycle. XOR R0, R0 is a fast way to zero R0.', hw: 'ALU(BIT) -> dst, updates Z' },
+      { syntax: 'HLT', title: 'Halt CPU', desc: 'Stops the Fetch-Decode-Execute clock cycle cleanly at program end.', hw: 'Clock Gate -> OFF' }
+    ];
+
+    const QUIZ_QUESTIONS = [
+      {
+        q: 'After running these two lines, what are the values of R1 and R2?',
+        code: 'MOV R1, 25\nMOV R2, R1',
+        opts: ['R1 = 0, R2 = 25', 'R1 = 25, R2 = 25', 'R1 = 25, R2 = 0', 'R1 = 50, R2 = 25'],
+        ans: 1,
+        explain: 'MOV performs a non-destructive copy over the data bus. R1 keeps 25 and R2 receives a copy of 25.'
+      },
+      {
+        q: 'What is the main difference between SUB R0, R1 and CMP R0, R1?',
+        code: 'MOV R0, 10\nMOV R1, 10\nCMP R0, R1',
+        opts: ['CMP adds them instead of subtracting', 'CMP updates FLAGS (Z=1) without changing R0', 'CMP erases both R0 and R1', 'CMP does not use the ALU'],
+        ans: 1,
+        explain: 'CMP runs a subtraction inside the ALU to set Z/N/C flags, then discards the numeric result so R0 stays 10.'
+      },
+      {
+        q: 'In LOAD R0, [0x10], what do the square brackets [0x10] mean?',
+        code: 'LOAD R0, [0x10]',
+        opts: ['Put the literal number 16 into R0', 'Read the value stored AT memory address 0x10', 'Add 10 to register R0', 'Jump to line 10'],
+        ans: 1,
+        explain: 'Brackets dereference a memory address: the CPU puts 0x10 on the Address Bus and loads whatever byte sits in RAM[0x10].'
+      },
+      {
+        q: 'What does a JNZ loop instruction actually change inside the CPU when Z = 0?',
+        code: 'SUB R0, 1\nJNZ loop',
+        opts: ['It copies R0 into RAM', 'It resets the ALU', 'It overwrites PC (Program Counter) with loop\'s address', 'It increments SP'],
+        ans: 2,
+        explain: 'Jumps work by overwriting the Program Counter (PC) so the next Fetch grabs the instruction at loop:.'
+      },
+      {
+        q: 'After PUSH R0 (11) then PUSH R1 (99), what value does POP R2 receive?',
+        code: 'PUSH R0   ; 11\nPUSH R1   ; 99\nPOP R2',
+        opts: ['11', '99', '0', '110'],
+        ans: 1,
+        explain: 'The stack is Last-In, First-Out (LIFO). Because 99 was pushed last, POP R2 retrieves 99 first.'
+      },
+      {
+        q: 'What is the value of R1 when this loop finishes?',
+        code: 'MOV R0, 4\nMOV R1, 0\nloop:\nADD R1, 2\nSUB R0, 1\nJNZ loop\nHLT',
+        opts: ['4', '6', '8', '10'],
+        ans: 2,
+        explain: 'The loop runs 4 times (R0: 4 -> 3 -> 2 -> 1 -> 0), adding 2 to R1 each time: 4 * 2 = 8.'
+      }
+    ];
+
+    const SIM_PRESETS = [
+      {
+        name: '1. MOV & Copy',
+        goal: 'Step through to watch MOV copy 42 into R0, duplicate it into R1, and STORE it to RAM[0x10].',
+        code: `; Basic MOV & STORE demo
+MOV R0, 42
+MOV R1, R0
+ADD R1, 8
+STORE [0x10], R1
+HLT`
+      },
+      {
+        name: '2. Sum 1 to 5 Loop',
+        goal: 'Watch PC loop back via JNZ until R0 hits 0. Final sum in R1 should be 15!',
+        code: `; Sum numbers 5 + 4 + 3 + 2 + 1
+MOV R0, 5
+MOV R1, 0
+loop:
+ADD R1, R0
+SUB R0, 1
+JNZ loop
+HLT`
+      },
+      {
+        name: '3. Stack Swap',
+        goal: 'Swap R0 (11) and R1 (99) using only PUSH and POP.',
+        code: `; Swap two registers using the Stack
+MOV R0, 11
+MOV R1, 99
+PUSH R0
+PUSH R1
+POP R0
+POP R1
+HLT`
+      },
+      {
+        name: '4. Multiply 6 * 4',
+        goal: 'Try changing MOV R0, 6 to any number and run to compute R0 * 4 in R2.',
+        code: `; Multiply R0 * R1 via loop
+MOV R0, 6
+MOV R1, 4
+MOV R2, 0
+mul:
+ADD R2, R0
+SUB R1, 1
+JNZ mul
+HLT`
+      }
+    ];
+
+    /* =========================================================================
+       STATE & PERSISTENCE
+       ========================================================================= */
+    const appState = {
+      mode: 'learn',
+      viewDim: '3d',
+      lessonIdx: 0,
+      stepIdx: 0,
+      insTab: 'code',
+      sliderVals: {},
+      completed: {},
+      playing: true,
+      animPaused: false,
+      playTimer: null,
+      hoverComp: null,
+      quizAnswers: {},
+      searchOpen: false,
+      searchSel: 0
+    };
+
+    LESSONS.forEach(l => {
+      if (l.interactive) appState.sliderVals[l.id] = l.interactive.defaultVal;
+    });
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem('assembly_lab_progress_v1');
+        if (raw) appState.completed = JSON.parse(raw) || {};
+
+      } catch (e) {}
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem('assembly_lab_progress_v1', JSON.stringify(appState.completed));
+      } catch (e) {}
+    }
+
+    /* =========================================================================
+       SVG CPU ARCHITECTURE RENDERER (Used by both Learn & Code Lab)
+       ========================================================================= */
+    const activeAnimLoops = new WeakMap();
+
+    function renderCpu2d8086Svg(mountEl, st, highlightComp) {
+      const prevRaf = activeAnimLoops.get(mountEl);
+      if (prevRaf) cancelAnimationFrame(prevRaf);
+
+      const isDark = false;
+      const ink = isDark ? '#E8E8EE' : '#1D1B18';
+      const muted = isDark ? '#9898A6' : '#4E4942';
+      const busFill = isDark ? '#18181D' : '#FFFFFF';
+      const dashStroke = isDark ? 'rgba(255,255,255,0.34)' : '#33302B';
+
+      // Exact color palette from the 8086 Block Diagram reference (and dark-mode adapted)
+      const C = {
+        mem:     isDark ? '#173FAD' : '#CBEAF7',
+        adder:   isDark ? '#2B2418' : '#F3E3AD',
+        seg:     isDark ? '#15241A' : '#DDF4D7',
+        queue:   isDark ? '#27272E' : '#B2B2B8',
+        cu:      isDark ? '#173FAD' : '#139A97',
+        alu:     isDark ? '#9F1239' : '#7FD0E8',
+        opBox:   isDark ? '#2C171E' : '#F4B07A',
+        flgBox:  isDark ? '#182442' : '#B7C9EA',
+        banner:  isDark ? '#141418' : '#F0E2C6',
+        regAx:   isDark ? '#262115' : '#EFE2AF',
+        regBx:   isDark ? '#252315' : '#F5EEAF',
+        regCx:   isDark ? '#152519' : '#D4F0C8',
+        regDx:   isDark ? '#2B1620' : '#F5B5C7',
+        regSp:   isDark ? '#2E171B' : '#F4B1B1',
+        regBp:   isDark ? '#242317' : '#F5EEAF',
+        regSi:   isDark ? '#252016' : '#EFE2AF',
+        regDi:   isDark ? '#152519' : '#D4F0C8',
+        activeBg: isDark ? '#173FAD' : '#1D1B18',
+        activeFg: '#FFFFFF',
+        greenDot: '#22C55E',
+        redDot:   '#E11D48',
+        blueDot:  '#2563EB'
+      };
+
+      const active = new Set(st.activeNodes || []);
+      if (highlightComp) active.add(highlightComp);
+      const hexH = (n) => ((n & 0xFF) >>> 0).toString(16).toUpperCase().padStart(2, '0') + 'H';
+      const ramEntries = Object.entries(st.ram || { '0x10': 0, '0x11': 0, '0x12': 0 });
+      const ramTop = ramEntries[0] ? `${ramEntries[0][0]}: ${hexH(ramEntries[0][1])}` : '0x10: 00H';
+
+      const regs = [
+        { hi: 'AH', lo: 'AL', pair: 'AX', key: 'R0', val: st.regs.R0, bg: C.regAx },
+        { hi: 'BH', lo: 'BL', pair: 'BX', key: 'R1', val: st.regs.R1, bg: C.regBx },
+        { hi: 'CH', lo: 'CL', pair: 'CX', key: 'R2', val: st.regs.R2, bg: C.regCx },
+        { hi: 'DH', lo: 'DL', pair: 'DX', key: 'R3', val: st.regs.R3, bg: C.regDx }
+      ];
+
+      // STRICT CHANNEL-ALIGNED PATHS (never cross over any text or register box!)
+      // Top BIU bus channel: y=64 (from Memory x=120 -> Queue top x=496 -> down into Queue y=92)
+      const biuFetchPath = 'M 120 48 L 120 64 L 496 64 L 496 92';
+      // EU channels strictly along the hollow double-lined pipes:
+      // Queue bottom (496, 176) -> split (496, 190) -> left to EU bus (354, 190 -> 354, 250) -> EU spine (y=250)
+      const euPaths = {
+        'ram-cu':   'M 496 176 L 496 202',
+        'cu-ram':   'M 120 120 L 120 48',
+        'cu-regs':  'M 496 176 L 496 188 L 354 188 L 354 250 L 120 250 L 120 278',
+        'reg-reg':  'M 120 278 L 120 250 L 354 250 L 120 250 L 120 278',
+        'regs-ram': 'M 120 278 L 120 250 L 120 226',
+        'ram-regs': 'M 120 226 L 120 250 L 120 278',
+        'regs-alu': 'M 120 278 L 120 250 L 454 250 L 454 292',
+        'alu-regs': 'M 516 350 L 516 362 L 626 362 L 626 250 L 120 250 L 120 278'
+      };
+      const activeKey = (st.busPath && euPaths[st.busPath]) ? st.busPath : 'cu-regs';
+      const euPathD = euPaths[activeKey];
+
+      // Dynamic BIU & EU plain-English live labels (just like the reference video!)
+      const biuNote = activeKey === 'cu-ram'
+        ? `BIU computes PA (${st.pc}) for Memory`
+        : `BIU fetches ${(st.ir || 'inst').slice(0, 14)} into Queue`;
+      const euNote = activeKey === 'regs-alu' || activeKey === 'alu-regs'
+        ? `EU runs ALU (${st.alu.op}) & updates Flags`
+        : (activeKey === 'regs-ram'
+          ? `EU writes register data to BIU`
+          : `EU receives ${(st.ir || 'data').slice(0, 14)} from Queue`);
+
+      const cuHot = active.has('cu') || active.has('ir') || active.has('pc');
+      const aluHot = active.has('alu') || st.alu.op !== 'IDLE';
+      const flgHot = active.has('flags') || st.flags.Z === 1 || st.flags.N === 1;
+
+      mountEl.innerHTML = `
+      <svg viewBox="0 0 680 468" role="img" aria-label="2D 8086 Microprocessor Block Diagram Animation">
+        <!-- BIU Dashed Frame -->
+        <path d="M 18 54 L 662 54 L 662 182 L 326 182 L 326 236 L 18 236 Z" fill="none" stroke="${dashStroke}" stroke-width="1.6" stroke-dasharray="5 4" />
+        <text x="28" y="74" font-family="JetBrains Mono, monospace" font-size="14" font-weight="800" fill="${ink}">BIU</text>
+
+        <!-- EU Dashed Frame -->
+        <path d="M 18 242 L 332 242 L 332 188 L 662 188 L 662 426 L 18 426 Z" fill="none" stroke="${dashStroke}" stroke-width="1.6" stroke-dasharray="5 4" />
+        <text x="28" y="268" font-family="JetBrains Mono, monospace" font-size="14" font-weight="800" fill="${ink}">EU</text>
+
+        <!-- ========== HOLLOW DOUBLE-LINED BUS CHANNELS (drawn behind arrowheads) ========== -->
+        <!-- BIU Top Bus: Adder <-> Memory & Branch to 6-Byte Queue -->
+        <path d="M 116 86 L 116 48 L 124 48 L 124 60 L 500 60 L 500 88 L 492 88 L 492 68 L 124 68 L 124 86 Z" fill="${busFill}" stroke="${ink}" stroke-width="1.3" stroke-linejoin="round" />
+        <!-- Arrowhead up to Memory -->
+        <polygon points="120,42 113,52 127,52" fill="${busFill}" stroke="${ink}" stroke-width="1.3" />
+        <!-- Arrowhead down into Queue -->
+        <polygon points="496,92 489,82 503,82" fill="${busFill}" stroke="${ink}" stroke-width="1.3" />
+
+        <!-- Adder input arrows from CS..IP -->
+        <rect x="64" y="122" width="7" height="14" fill="${busFill}" stroke="${ink}" stroke-width="1.2" />
+        <polygon points="67.5,117 62,125 73,125" fill="${busFill}" stroke="${ink}" stroke-width="1.2" />
+        <rect x="169" y="122" width="7" height="14" fill="${busFill}" stroke="${ink}" stroke-width="1.2" />
+        <polygon points="172.5,117 167,125 178,125" fill="${busFill}" stroke="${ink}" stroke-width="1.2" />
+
+        <!-- Queue output line -> Control Unit + EU Data Bus -->
+        <line x1="496" y1="176" x2="496" y2="202" stroke="${ink}" stroke-width="1.8" />
+        <polygon points="496,204 491,196 501,196" fill="${ink}" />
+        <path d="M 496 188 L 354 188 L 354 246" fill="none" stroke="${ink}" stroke-width="1.8" />
+        <polygon points="354,248 349,240 359,240" fill="${ink}" />
+
+        <!-- EU Internal Data Bus (Hollow horizontal bar + branches to Registers, ALU, Flags) -->
+        <path d="M 32 246 L 630 246 L 630 398 L 574 398 L 574 391 L 622 391 L 622 254 L 558 254 L 558 290 L 550 290 L 550 254 L 458 254 L 458 290 L 450 290 L 450 254 L 32 254 Z" fill="${busFill}" stroke="${ink}" stroke-width="1.3" stroke-linejoin="round" />
+        <!-- ALU input arrowheads -->
+        <polygon points="454,294 447,285 461,285" fill="${busFill}" stroke="${ink}" stroke-width="1.2" />
+        <polygon points="554,294 547,285 561,285" fill="${busFill}" stroke="${ink}" stroke-width="1.2" />
+        <!-- ALU output return pipe into right vertical bus -->
+        <path d="M 512 350 L 512 365 L 622 365 L 622 358 L 519 358 L 519 350 Z" fill="${busFill}" stroke="${ink}" stroke-width="1.2" />
+        <polygon points="622,361.5 613,356 613,367" fill="${busFill}" stroke="${ink}" stroke-width="1.2" />
+        <!-- Flags bi-directional arrowhead -->
+        <polygon points="570,394.5 579,389 579,400" fill="${busFill}" stroke="${ink}" stroke-width="1.2" />
+
+        <!-- Bi-directional connectors between IP <-> EU Bus <-> Registers -->
+        <rect x="116" y="228" width="8" height="16" fill="${busFill}" stroke="${ink}" stroke-width="1.2" />
+        <polygon points="120,224 114,232 126,232" fill="${busFill}" stroke="${ink}" stroke-width="1.2" />
+        <rect x="116" y="256" width="8" height="20" fill="${busFill}" stroke="${ink}" stroke-width="1.2" />
+        <polygon points="120,279 114,271 126,271" fill="${busFill}" stroke="${ink}" stroke-width="1.2" />
+
+        <!-- ========== 1. MEMORY & I/O BOX (Top Left) ========== -->
+        <rect x="44" y="6" width="152" height="38" fill="${C.mem}" stroke="${ink}" stroke-width="1.5" />
+        <text x="120" y="22" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="800" fill="${isDark ? '#FFF' : ink}">To memory &amp; I/O</text>
+        <text x="120" y="37" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="${isDark ? '#DCE8FF' : muted}">${ramTop}</text>
+
+        <!-- ========== 2. BIU ADDRESS ADDER (Σ Trapezoid) ========== -->
+        <polygon points="58,84 182,84 198,120 172,120 162,106 78,106 68,120 42,120" fill="${C.adder}" stroke="${ink}" stroke-width="1.5" stroke-linejoin="round" />
+        <text x="120" y="102" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="16" font-weight="800" fill="${ink}">Σ</text>
+        <text x="120" y="120" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="800" fill="${isDark ? '#FB7185' : '#B91C1C'}">PA = Seg×10H + ${st.pc}</text>
+
+        <!-- ========== 3. SEGMENT REGISTERS + IP (Mint Green Stack) ========== -->
+        ${['CS', 'SS', 'DS', 'ES', 'IP'].map((seg, i) => {
+          const y = 136 + i * 17;
+          const isIp = seg === 'IP';
+          const hot = isIp && cuHot;
+          return `
+            <rect x="44" y="${y}" width="152" height="17" fill="${hot ? C.activeBg : C.seg}" stroke="${ink}" stroke-width="1.2" />
+            <text x="98" y="${y + 12.5}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="800" fill="${hot ? C.activeFg : ink}">${seg}</text>
+            <text x="188" y="${y + 12.5}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="${hot ? C.activeFg : muted}">${isIp ? st.pc : (seg === 'SS' ? 'F000H' : '1000H')}</text>
+          `;
+        }).join('')}
+
+        <!-- ========== 4. 6-BYTE PRE-FETCH QUEUE ========== -->
+        <text x="556" y="114" font-family="JetBrains Mono, monospace" font-size="11" font-weight="800" fill="${ink}">6-Byte</text>
+        <text x="556" y="129" font-family="JetBrains Mono, monospace" font-size="10.5" fill="${muted}">pre-fetch</text>
+        <text x="556" y="144" font-family="JetBrains Mono, monospace" font-size="10.5" fill="${muted}">queue</text>
+        ${[6, 5, 4, 3, 2, 1].map((slot, i) => {
+          const y = 92 + i * 14;
+          const isFront = slot === 1;
+          return `
+            <rect x="444" y="${y}" width="104" height="14" fill="${isFront ? C.activeBg : C.queue}" stroke="${ink}" stroke-width="1.2" />
+            <text x="454" y="${y + 10.5}" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="800" fill="${isFront ? C.activeFg : ink}">${slot}</text>
+            ${isFront ? `<text x="542" y="${y + 10.5}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" fill="${C.activeFg}">${(st.ir || 'NOP').slice(0, 12)}</text>` : ''}
+          `;
+        }).join('')}
+
+        <!-- Live BIU Status Callout (Open middle space, just like reference video!) -->
+        <text x="320" y="114" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="${ink}">${biuNote}</text>
+
+        <!-- ========== 5. CONTROL UNIT (Teal / Cobalt) ========== -->
+        <rect x="394" y="204" width="206" height="36" fill="${C.cu}" stroke="${ink}" stroke-width="${cuHot ? 2.2 : 1.5}" />
+        <text x="497" y="220" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="800" fill="#FFFFFF">Control Unit</text>
+        <text x="497" y="234" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="600" fill="#E8F8F8">${(st.ir || 'IDLE').slice(0, 22)}</text>
+
+        <!-- ========== 6. EU GENERAL PURPOSE & POINTER REGISTERS ========== -->
+        ${regs.map((r, i) => {
+          const y = 278 + i * 19;
+          const isDst = st.dstNode === r.key;
+          const isSrc = st.srcNode === r.key || active.has(r.key);
+          const hot = isDst || isSrc;
+          return `
+            <rect x="52" y="${y}" width="54" height="19" fill="${r.bg}" stroke="${ink}" stroke-width="1.2" />
+            <rect x="106" y="${y}" width="62" height="19" fill="${hot ? C.activeBg : r.bg}" stroke="${ink}" stroke-width="${hot ? 1.8 : 1.2}" />
+            <text x="79" y="${y + 13.5}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="800" fill="${ink}">${r.hi}</text>
+            <text x="137" y="${y + 13.5}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="800" fill="${hot ? C.activeFg : ink}">${hot || r.val !== 0 ? hexH(r.val) : r.lo}</text>
+            <text x="174" y="${y + 13.5}" font-family="JetBrains Mono, monospace" font-size="10" font-weight="800" fill="${isDark ? '#FB7185' : '#B91C1C'}">→</text>
+            <text x="188" y="${y + 13.5}" font-family="JetBrains Mono, monospace" font-size="10" font-weight="800" fill="${ink}">${r.pair} (${r.key})</text>
+          `;
+        }).join('')}
+
+        ${[
+          { name: 'SP', val: hexH(st.regs.SP), hot: st.dstNode === 'SP' || active.has('SP'), bg: C.regSp },
+          { name: 'BP', val: '00H', hot: false, bg: C.regBp },
+          { name: 'SI', val: '10H', hot: false, bg: C.regSi },
+          { name: 'DI', val: '00H', hot: false, bg: C.regDi }
+        ].map((p, i) => {
+          const y = 354 + i * 16;
+          return `
+            <rect x="52" y="${y}" width="116" height="16" fill="${p.hot ? C.activeBg : p.bg}" stroke="${ink}" stroke-width="1.2" />
+            <text x="82" y="${y + 11.5}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="800" fill="${p.hot ? C.activeFg : ink}">${p.name}</text>
+            <text x="160" y="${y + 11.5}" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="700" fill="${p.hot ? C.activeFg : muted}">${p.val}</text>
+          `;
+        }).join('')}
+
+        <!-- Live EU Status Callout (Open middle space, just like reference video!) -->
+        <text x="315" y="330" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="${ink}">${euNote}</text>
+        <text x="315" y="346" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" fill="${muted}">Active: ${st.bus && st.bus !== 'Idle' ? st.bus.slice(0, 22) : 'Ready'}</text>
+
+        <!-- ========== 7. ICONIC 8086 NOTCHED ALU TRAPEZOID ========== -->
+        <polygon points="414,294 480,294 504,318 528,294 594,294 568,350 440,350" fill="${C.alu}" stroke="${ink}" stroke-width="${aluHot ? 2.2 : 1.5}" stroke-linejoin="round" />
+        <text x="504" y="338" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14" font-weight="800" fill="${isDark ? '#FFF' : ink}">ALU · ${st.alu.op}</text>
+
+        <!-- Arrow from ALU to Operands -->
+        <line x1="464" y1="350" x2="464" y2="368" stroke="${ink}" stroke-width="1.5" />
+        <polygon points="464,370 460,363 468,363" fill="${ink}" />
+
+        <!-- ========== 8. OPERANDS & FLAGS ========== -->
+        <rect x="436" y="370" width="136" height="22" fill="${C.opBox}" stroke="${ink}" stroke-width="1.3" />
+        <text x="504" y="385" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="800" fill="${ink}">Operands: ${st.alu.a},${st.alu.b}→${st.alu.out}</text>
+
+        <rect x="436" y="392" width="136" height="24" fill="${flgHot ? C.activeBg : C.flgBox}" stroke="${ink}" stroke-width="${flgHot ? 2 : 1.3}" />
+        <text x="504" y="408" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="800" fill="${flgHot ? C.activeFg : ink}">Flags · Z:${st.flags.Z} N:${st.flags.N} C:${st.flags.C}</text>
+
+        <!-- ========== CLEAN CHANNEL-CONFINED ANIMATED SIGNAL DOTS ========== -->
+        <path data-biu-pipe="1" d="${biuFetchPath}" fill="none" stroke="transparent" />
+        <path data-eu-pipe="1" d="${euPathD}" fill="none" stroke="${C.redDot}" stroke-width="2.4" stroke-dasharray="6 5" class="bus-active" opacity="0.75" />
+
+        <circle data-biu-dot="1" r="5" fill="${C.greenDot}" stroke="${ink}" stroke-width="1.4" cx="-20" cy="-20" />
+        <circle data-eu-dot="0" r="5.5" fill="${C.redDot}" stroke="${ink}" stroke-width="1.5" cx="-20" cy="-20" />
+        <circle data-eu-dot="1" r="4.5" fill="${C.blueDot}" stroke="${ink}" stroke-width="1.4" cx="-20" cy="-20" />
+
+        <!-- Bottom Classic Title Banner -->
+        <rect x="156" y="436" width="368" height="24" rx="4" fill="${C.banner}" stroke="${ink}" stroke-width="1.3" />
+        <text x="340" y="452" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="800" fill="${ink}">Block Diagram of 8086 Microprocessor</text>
+      </svg>`;
+
+      // Smooth 60fps looping dots: Green BIU pre-fetch dot + Red/Blue EU execution dots strictly inside bus pipes!
+      const biuPipe = mountEl.querySelector('[data-biu-pipe="1"]');
+      const euPipe  = mountEl.querySelector('[data-eu-pipe="1"]');
+      const biuDot  = mountEl.querySelector('[data-biu-dot="1"]');
+      const euDot0  = mountEl.querySelector('[data-eu-dot="0"]');
+      const euDot1  = mountEl.querySelector('[data-eu-dot="1"]');
+      if (biuPipe && euPipe && typeof euPipe.getTotalLength === 'function') {
+        const biuLen = biuPipe.getTotalLength();
+        const euLen  = euPipe.getTotalLength();
+        let phase = 0;
+        let lastTime = performance.now();
+        function tick(now) {
+          const dt = Math.min(0.05, (now - lastTime) / 1000);
+          lastTime = now;
+          if (!appState.animPaused) phase = (phase + dt * 0.55) % 1;
+          const pB = biuPipe.getPointAtLength(phase * biuLen);
+          if (biuDot) { biuDot.setAttribute('cx', pB.x.toFixed(1)); biuDot.setAttribute('cy', pB.y.toFixed(1)); }
+          const pE0 = euPipe.getPointAtLength(phase * euLen);
+          const pE1 = euPipe.getPointAtLength(((phase + 0.5) % 1) * euLen);
+          if (euDot0) { euDot0.setAttribute('cx', pE0.x.toFixed(1)); euDot0.setAttribute('cy', pE0.y.toFixed(1)); }
+          if (euDot1) { euDot1.setAttribute('cx', pE1.x.toFixed(1)); euDot1.setAttribute('cy', pE1.y.toFixed(1)); }
+          const id = requestAnimationFrame(tick);
+          activeAnimLoops.set(mountEl, id);
+        }
+        const id = requestAnimationFrame(tick);
+        activeAnimLoops.set(mountEl, id);
+      }
+    }
+
+    function renderCpuSvg(mountEl, st, highlightComp) {
+      if (appState.viewDim === '2d') {
+        return renderCpu2d8086Svg(mountEl, st, highlightComp);
+      }
+      // Cancel any previous rAF loop bound to this mount
+      const prevRaf = activeAnimLoops.get(mountEl);
+      if (prevRaf) cancelAnimationFrame(prevRaf);
+
+      const isDark = false;
+      const ink = isDark ? '#E8E8EE' : '#1D1B18';
+      const muted = isDark ? '#9696A3' : '#5E5850';
+      const pillBg = isDark ? 'rgba(10, 10, 13, 0.9)' : '#FFFDF9';
+      const shadowFill = isDark ? 'rgba(0, 0, 0, 0.78)' : 'rgba(80, 60, 35, 0.14)';
+
+      // Rich, clear 3-tone shading triads — Midnight Obsidian dominant with Electric Cobalt (#173FAD) & Crimson accents in dark mode
+      const T = {
+        blue:   isDark ? ['#1D4ED8', '#173FAD', '#0E266B'] : ['#CBE3F8', '#A9CBEB', '#8BB7E0'],
+        peach:  isDark ? ['#9F1239', '#7F0F2E', '#580A20'] : ['#F9D4A8', '#EAB982', '#DBA265'],
+        lav:    isDark ? ['#1D1D22', '#131317', '#0A0A0D'] : ['#DED6F7', '#C4B8EB', '#A799DB'],
+        sand:   isDark ? ['#141417', '#0D0D10', '#070709'] : ['#EFE5D8', '#DFD1BF', '#CBBBA6'],
+        sage:   isDark ? ['#2254D6', '#173FAD', '#0E266B'] : ['#CFE3B2', '#B4CE92', '#99B875'],
+        cream:  isDark ? ['#1B1B20', '#121216', '#0A0A0D'] : ['#FAF3E9', '#EAE0D2', '#D8CCB9'],
+        amber:  isDark ? '#FB7185' : '#D97706',
+        teal:   isDark ? '#38BDF8' : '#2E8B57',
+        coral:  isDark ? '#F43F5E' : '#E87A3E'
+      };
+
+      const active = new Set(st.activeNodes || []);
+      if (highlightComp) active.add(highlightComp);
+
+      // 2:1 Isometric projection with generous clean margins
+      const OX = 342, OY = 200;
+      const iso = (x, y, z = 0) => ({
+        x: +(OX + (x - y) * 0.866).toFixed(1),
+        y: +(OY + (x + y) * 0.5 - z).toFixed(1)
+      });
+      const ptStr = (pts) => pts.map(p => `${p.x},${p.y}`).join(' ');
+
+      function isoShadow(x, y, w, d, dx = 7, dy = 8) {
+        const p0 = iso(x, y, 0), p1 = iso(x + w, y, 0), p2 = iso(x + w, y + d, 0), p3 = iso(x, y + d, 0);
+        return `<polygon points="${ptStr([p0,p1,p2,p3].map(p => ({ x: p.x + dx, y: p.y + dy })))}" fill="${shadowFill}" />`;
+      }
+
+      function isoBox(x, y, z, w, d, h, triad, opts = {}) {
+        const [topC, leftC, rightC] = triad;
+        const t0 = iso(x, y, z + h);
+        const t1 = iso(x + w, y, z + h);
+        const t2 = iso(x + w, y + d, z + h);
+        const t3 = iso(x, y + d, z + h);
+        const b1 = iso(x + w, y, z);
+        const b2 = iso(x + w, y + d, z);
+        const b3 = iso(x, y + d, z);
+        const sw = opts.strokeWidth || 1.85;
+        const sc = opts.stroke || ink;
+        const cls = opts.cls || '';
+        const topCenter = iso(x + w / 2, y + d / 2, z + h);
+        return `<g class="${cls}">
+          ${opts.shadow !== false && z === 0 ? isoShadow(x, y, w, d) : ''}
+          <polygon points="${ptStr([t3, t2, b2, b3])}" fill="${leftC}" stroke="${sc}" stroke-width="${sw}" stroke-linejoin="round" />
+          <polygon points="${ptStr([t2, t1, b1, b2])}" fill="${rightC}" stroke="${sc}" stroke-width="${sw}" stroke-linejoin="round" />
+          <polygon points="${ptStr([t0, t1, t2, t3])}" fill="${topC}" stroke="${sc}" stroke-width="${sw}" stroke-linejoin="round" />
+          ${opts.topContent ? opts.topContent(topCenter, [t0, t1, t2, t3]) : ''}
+        </g>`;
+      }
+
+      function isoPill(cx, cy, text, opts = {}) {
+        const bg = opts.bg || pillBg;
+        const fg = opts.fg || ink;
+        const w = Math.max(opts.minW || 76, text.length * 7.1 + 22);
+        const h = opts.meter !== undefined ? 38 : 26;
+        const x = +(cx - w / 2).toFixed(1);
+        const y = +(cy - h / 2).toFixed(1);
+        const meterHtml = opts.meter !== undefined ? `
+          <rect x="${x + 11}" y="${y + 23}" width="${w - 22}" height="6" rx="3" fill="${isDark ? '#3A342E' : '#EAE0D2'}" stroke="${ink}" stroke-width="1" />
+          <rect x="${x + 11}" y="${y + 23}" width="${Math.max(6, Math.round(((w - 22) * opts.meter) / 100))}" height="6" rx="3" fill="${opts.meter > 70 ? T.coral : T.teal}" />
+        ` : '';
+        return `<g>
+          <rect x="${x + 2}" y="${y + 2.4}" width="${w}" height="${h}" rx="${h / 2}" fill="${ink}" opacity="0.88" />
+          <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" fill="${bg}" stroke="${ink}" stroke-width="1.6" />
+          <text x="${cx}" y="${opts.meter !== undefined ? y + 16 : cy + 4}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="${fg}">${text}</text>
+          ${meterHtml}
+        </g>`;
+      }
+
+      // Clean isometric connector anchor points (exact centers of component edges)
+      const cuEast   = iso(18, -110, 12);
+      const cuSouth  = iso(-26, -72, 12);
+      const regNorth = iso(-62, 10, 10);
+      const regEast  = iso(52, 46, 10);
+      const regSouth = iso(-4, 80, 10);
+      const aluNorth = iso(98, 124, 14);
+      const ramWest  = iso(166, -14, 14);
+      const ramNorth = iso(166, -46, 14);
+
+      const pipeDefs = {
+        'cu-ram':   `M ${cuEast.x} ${cuEast.y} L ${ramNorth.x} ${ramNorth.y}`,
+        'ram-cu':   `M ${ramNorth.x} ${ramNorth.y} L ${cuEast.x} ${cuEast.y}`,
+        'cu-regs':  `M ${cuSouth.x} ${cuSouth.y} L ${regNorth.x} ${regNorth.y}`,
+        'reg-reg':  `M ${iso(-96, 40, 44).x} ${iso(-96, 40, 44).y} Q ${iso(-56, 30, 88).x} ${iso(-56, 30, 88).y}, ${iso(-34, 40, 44).x} ${iso(-34, 40, 44).y}`,
+        'regs-ram': `M ${regEast.x} ${regEast.y} L ${ramWest.x} ${ramWest.y}`,
+        'ram-regs': `M ${ramWest.x} ${ramWest.y} L ${regEast.x} ${regEast.y}`,
+        'regs-alu': `M ${regSouth.x} ${regSouth.y} L ${aluNorth.x} ${aluNorth.y}`,
+        'alu-regs': `M ${aluNorth.x} ${aluNorth.y} L ${regSouth.x} ${regSouth.y}`
+      };
+
+      // Always keep an active animated loop path (fallback to ram-cu heartbeat if idle)
+      const activeKey = (st.busPath && pipeDefs[st.busPath]) ? st.busPath : 'ram-cu';
+      const activePipeD = pipeDefs[activeKey];
+
+      const ramEntries = Object.entries(st.ram || { '0x10': 0, '0x11': 0, '0x12': 0 }).slice(0, 3);
+      const aluActive = active.has('alu') || st.alu.op !== 'IDLE';
+      const cuActive = active.has('cu') || active.has('pc') || active.has('ir');
+      const ramActive = active.has('ram') || st.dstNode === 'ram' || st.srcNode === 'ram';
+
+      // 5 Raised 3D Register Blocks on Platform
+      const regNames = ['R0', 'R1', 'R2', 'R3', 'SP'];
+      const regBlocksHtml = regNames.map((r, i) => {
+        const rx = -136 + i * 35;
+        const ry = 18;
+        const isDst = st.dstNode === r;
+        const isSrc = st.srcNode === r || active.has(r);
+        const lift = isDst ? 25 : (isSrc ? 21 : 15);
+        const triad = isDst ? T.sage : (isSrc ? T.peach : T.cream);
+        const val = st.regs[r];
+        return isoBox(rx, ry, 14, 28, 46, lift, triad, {
+          shadow: false,
+          strokeWidth: (isDst || isSrc) ? 2.2 : 1.6,
+          cls: isDst ? 'iso-float' : '',
+          topContent: (c) => `
+            <text x="${c.x}" y="${c.y - 4}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="800" fill="${muted}">${r}</text>
+            <text x="${c.x}" y="${c.y + 9}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="800" fill="${ink}">${val}</text>
+          `
+        });
+      }).join('');
+
+      // FIXED PAINTER'S ORDER: Draw RAM Tower strictly BOTTOM-TO-TOP (rz=0 -> rz=22 -> rz=44) so top slab is 100% clear!
+      const ramStackHtml = [2, 1, 0].map((idx) => {
+        const [addr, val] = ramEntries[idx] || ['0x10', 0];
+        const rz = (2 - idx) * 22;
+        const isTop = idx === 0;
+        const isHot = isTop && (active.has(addr) || ramActive);
+        const triad = isHot ? T.sage : T.blue;
+        return isoBox(166, -56, rz, 82, 76, 19, triad, {
+          shadow: idx === 2,
+          strokeWidth: isHot ? 2.2 : 1.8,
+          topContent: isTop ? (c) => `
+            <text x="${c.x}" y="${c.y - 5}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="800" fill="${muted}">RAM ${addr}</text>
+            <text x="${c.x}" y="${c.y + 10}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14" font-weight="800" fill="${ink}">${val}</text>
+          ` : null
+        });
+      }).join('');
+
+      const cuCenter = iso(-24, -108, 36);
+      const ramTopCenter = iso(207, -18, 63);
+      const regPlatLabel = iso(-118, 96, 0);
+      const packetLabel = (st.bus && st.bus !== 'Idle') ? st.bus.slice(0, 14) : st.pc;
+
+      mountEl.innerHTML = `
+      <svg viewBox="0 0 680 462" role="img" aria-label="2.5D isometric CPU architecture animation">
+        <!-- Base Isometric Bus Pipes -->
+        <path d="${pipeDefs['cu-ram']}" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round" opacity="0.45" />
+        <path d="${pipeDefs['cu-regs']}" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round" opacity="0.45" />
+        <path d="${pipeDefs['regs-ram']}" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round" opacity="0.45" />
+        <path d="${pipeDefs['regs-alu']}" fill="none" stroke="${ink}" stroke-width="2" stroke-linecap="round" opacity="0.45" />
+
+        <!-- Active Highlighted Bus Pipe -->
+        <path data-anim-pipe="1" d="${activePipeD}" fill="none" stroke="${T.amber}" stroke-width="3.2" stroke-linecap="round" class="bus-active" />
+
+        <!-- 1. CONTROL UNIT (Always soft lavender so scene is vibrant & clear) -->
+        ${isoBox(-70, -144, 0, 90, 72, 34, T.lav, {
+          strokeWidth: cuActive ? 2.3 : 1.8,
+          topContent: (c) => `
+            <text x="${c.x}" y="${c.y - 6}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9.5" font-weight="800" fill="${muted}">CONTROL UNIT</text>
+            <text x="${c.x}" y="${c.y + 9}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12.5" font-weight="800" fill="${ink}">PC ${st.pc}</text>
+          `
+        })}
+
+        <!-- 2. MAIN MEMORY / RAM STACK (Drawn bottom-to-top, crystal clear top face) -->
+        ${ramStackHtml}
+
+        <!-- 3. REGISTER FILE PLATFORM + 5 RAISED 3D REGISTERS -->
+        ${isoBox(-148, 8, 0, 198, 72, 14, T.sand, { strokeWidth: 1.85 })}
+        ${regBlocksHtml}
+
+        <!-- 4. ALU PRISM (Always warm peach like Load Balancer in Designed to Scale) -->
+        ${isoBox(62, 124, 0, 100, 72, 32, T.peach, {
+          strokeWidth: aluActive ? 2.3 : 1.8,
+          cls: aluActive ? 'iso-float' : '',
+          topContent: (c) => `
+            <text x="${c.x}" y="${c.y - 6}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="800" fill="${muted}">ALU · ${st.alu.op}</text>
+            <text x="${c.x}" y="${c.y + 9}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="800" fill="${ink}">${st.alu.a} , ${st.alu.b} → ${st.alu.out}</text>
+          `
+        })}
+
+        <!-- 5. FLAGS 3D CUBE -->
+        ${isoBox(182, 114, 0, 62, 56, 22, (st.flags.Z || st.flags.N || active.has('flags')) ? T.sage : T.cream, {
+          strokeWidth: active.has('flags') ? 2.2 : 1.7,
+          topContent: (c) => `
+            <text x="${c.x}" y="${c.y - 4}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="9" font-weight="800" fill="${muted}">FLAGS</text>
+            <text x="${c.x}" y="${c.y + 9}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="800" fill="${ink}">Z${st.flags.Z} N${st.flags.N} C${st.flags.C}</text>
+          `
+        })}
+
+        <!-- 60FPS ANIMATED TRAVELING PACKET BEADS (Driven by requestAnimationFrame) -->
+        <g data-packet-layer="1">
+          <circle data-bead="0" r="6" fill="${T.coral}" stroke="${ink}" stroke-width="1.8" cx="-20" cy="-20" />
+          <circle data-bead="1" r="5" fill="${T.teal}" stroke="${ink}" stroke-width="1.6" cx="-20" cy="-20" />
+          <circle data-bead="2" r="4.5" fill="${T.amber}" stroke="${ink}" stroke-width="1.5" cx="-20" cy="-20" />
+        </g>
+
+        <!-- FLOATING TACTILE PILL BADGES (Zero overlap with any 3D block) -->
+        ${isoPill(cuCenter.x, 26, `IR: ${(st.ir || 'IDLE').slice(0, 18)}`, {
+          bg: cuActive ? (isDark ? 'rgba(23, 63, 173, 0.55)' : '#EFEAFC') : pillBg
+        })}
+
+        ${isoPill(ramTopCenter.x + 28, 124, `RAM · ${ramEntries[0][0]}:${ramEntries[0][1]}`, {
+          bg: ramActive ? (isDark ? 'rgba(23, 63, 173, 0.55)' : '#EBF5E5') : pillBg,
+          meter: Math.min(100, 20 + (st.cycles || 1) * 7)
+        })}
+
+        ${isoPill(regPlatLabel.x - 10, regPlatLabel.y + 28, `Registers · 1-cycle`, {})}
+
+        ${isoPill(340, 438, `⚡ ${st.bus && st.bus !== 'Idle' ? st.bus : 'Clock Ready · ' + packetLabel}`, {
+          bg: isDark ? 'rgba(159, 18, 57, 0.42)' : '#FEF3E2',
+          fg: T.amber
+        })}
+      </svg>`;
+
+      // Start smooth 60fps continuous looping packet animation along the active pipe
+      const pipeEl = mountEl.querySelector('[data-anim-pipe="1"]');
+      const beads = [0, 1, 2].map(i => mountEl.querySelector(`[data-bead="${i}"]`));
+      if (pipeEl && typeof pipeEl.getTotalLength === 'function') {
+        const totalLen = pipeEl.getTotalLength();
+        let phase = 0;
+        let lastTime = performance.now();
+        function tick(now) {
+          const dt = Math.min(0.05, (now - lastTime) / 1000);
+          lastTime = now;
+          if (!appState.animPaused) {
+            phase = (phase + dt * 0.62) % 1;
+          }
+          beads.forEach((b, idx) => {
+            if (!b) return;
+            const t = (phase + idx / beads.length) % 1;
+            const pt = pipeEl.getPointAtLength(t * totalLen);
+            b.setAttribute('cx', pt.x.toFixed(1));
+            b.setAttribute('cy', pt.y.toFixed(1));
+          });
+          const id = requestAnimationFrame(tick);
+          activeAnimLoops.set(mountEl, id);
+        }
+        const id = requestAnimationFrame(tick);
+        activeAnimLoops.set(mountEl, id);
+      }
+    }
+
+    /* =========================================================================
+       RENDER COURSE TREE & LEARN VIEW
+       ========================================================================= */
+    function renderSidebar() {
+      const tree = document.getElementById('courseTree');
+      const chapters = {};
+      LESSONS.forEach((l, idx) => {
+        if (!chapters[l.chapter]) chapters[l.chapter] = [];
+        chapters[l.chapter].push({ ...l, idx });
+      });
+
+      let html = '';
+      Object.entries(chapters).forEach(([chName, list]) => {
+        const doneCount = list.filter(item => appState.completed[item.id]).length;
+        html += `<div class="chapter-group">
+          <div class="chapter-head"><span>${chName}</span><span>${doneCount}/${list.length}</span></div>`;
+        list.forEach(item => {
+          const isActive = appState.mode === 'learn' && appState.lessonIdx === item.idx;
+          const isDone = !!appState.completed[item.id];
+          html += `<button class="lesson-item ${isActive ? 'active' : ''} ${isDone ? 'done' : ''}" data-lesson-idx="${item.idx}">
+            <span class="lesson-dot">${isDone ? '✓' : ''}</span>
+            <span>${item.title}</span>
+          </button>`;
+        });
+        html += `</div>`;
+      });
+
+      tree.innerHTML = html;
+      tree.querySelectorAll('.lesson-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          stopAutoPlay();
+          appState.lessonIdx = Number(btn.dataset.lessonIdx);
+          appState.stepIdx = 0;
+          setMode('learn');
+          document.getElementById('sidebar').classList.remove('open');
+        });
+      });
+
+      const totalDone = Object.keys(appState.completed).filter(id => LESSONS.some(l => l.id === id)).length;
+      document.getElementById('sidebarTotalLabel').textContent = `${LESSONS.length} lessons`;
+      document.getElementById('progressText').textContent = `${totalDone} / ${LESSONS.length}`;
+      document.getElementById('progressFill').style.width = `${Math.round((totalDone / LESSONS.length) * 100)}%`;
+    }
+
+    function formatTemplate(str, v) {
+      return str
+        .replace(/\{V\+10\}/g, String(v + 10))
+        .replace(/\{V\*2\}/g, String(v * 2))
+        .replace(/\{12-V\}/g, String(12 - v))
+        .replace(/\{10-V\}/g, String(10 - v))
+        .replace(/\{V\}/g, String(v));
+    }
+
+    function renderLearnView() {
+      const lesson = LESSONS[appState.lessonIdx];
+      const step = lesson.steps[appState.stepIdx];
+      const v = lesson.interactive ? appState.sliderVals[lesson.id] : 0;
+      const st = step.state(v);
+
+      // Mark lesson completed when user reaches its final step
+      if (appState.stepIdx === lesson.steps.length - 1 && !appState.completed[lesson.id]) {
+        appState.completed[lesson.id] = true;
+        saveProgress();
+        renderSidebar();
+      }
+
+      const sameChapter = LESSONS.filter(l => l.chapter === lesson.chapter);
+      const posInChapter = sameChapter.findIndex(l => l.id === lesson.id) + 1;
+      document.getElementById('lessonBreadcrumb').textContent = `${lesson.chapter} / Lesson ${posInChapter} of ${sameChapter.length}`;
+      document.getElementById('lessonTitle').textContent = lesson.title;
+      document.getElementById('lessonHook').textContent = lesson.hook;
+
+      document.getElementById('lessonMetaPills').innerHTML = `
+        <span class="pill">${lesson.time}</span>
+        <span class="pill sage">${lesson.level}</span>
+        <span class="pill">${lesson.steps.length} steps</span>
+      `;
+
+      // Telemetry strip
+      document.getElementById('telemetryStrip').innerHTML = `
+        <div class="tele-card"><div class="tele-label">Program Counter</div><div class="tele-val">${st.pc}</div></div>
+        <div class="tele-card"><div class="tele-label">Instruction (IR)</div><div class="tele-val highlight">${st.ir}</div></div>
+        <div class="tele-card"><div class="tele-label">Bus Activity</div><div class="tele-val">${st.bus}</div></div>
+        <div class="tele-card"><div class="tele-label">Flags (Z / N / C)</div><div class="tele-val">${st.flags.Z} / ${st.flags.N} / ${st.flags.C}</div></div>
+        <div class="tele-card"><div class="tele-label">Clock Cycles</div><div class="tele-val">${st.cycles}</div></div>
+      `;
+
+      document.getElementById('stageSignalBadge').textContent = `Bus: ${st.bus}`;
+      renderCpuSvg(document.getElementById('cpuSvgMount'), st, appState.hoverComp);
+
+      // Interactive stage bar
+      const bar = document.getElementById('stageInteractiveBar');
+      if (lesson.interactive) {
+        bar.innerHTML = `
+          <div class="stage-control-group">
+            <label for="lessonSlider"><strong>${lesson.interactive.label}:</strong> <span id="sliderReadout">${v}</span></label>
+            <input id="lessonSlider" class="stage-slider" type="range" min="${lesson.interactive.min}" max="${lesson.interactive.max}" value="${v}" />
+          </div>
+          <span style="color:var(--muted);">Live hardware update</span>
+        `;
+        document.getElementById('lessonSlider').addEventListener('input', (e) => {
+          appState.sliderVals[lesson.id] = Number(e.target.value);
+          renderLearnView();
+        });
+      } else {
+        bar.innerHTML = `
+          <span>Tip: Click any step chip or press <strong>← / →</strong> to trace signal flow.</span>
+          <button id="jumpToLabBtn" class="btn">Try in Code Lab →</button>
+        `;
+        document.getElementById('jumpToLabBtn').addEventListener('click', () => setMode('playground'));
+      }
+
+      // Step chips
+      document.getElementById('stepStripCounter').textContent = `Step ${appState.stepIdx + 1} of ${lesson.steps.length}`;
+      const chipsEl = document.getElementById('stepChips');
+      chipsEl.innerHTML = lesson.steps.map((s, i) =>
+        `<button class="step-chip ${i === appState.stepIdx ? 'active' : ''}" data-step="${i}">${s.chip}</button>`
+      ).join('');
+      chipsEl.querySelectorAll('.step-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          stopAutoPlay();
+          appState.stepIdx = Number(btn.dataset.step);
+          renderLearnView();
+        });
+      });
+
+      // Step detail
+      document.getElementById('stepCategoryBadge').textContent = step.tag;
+      document.getElementById('stepNumberLabel').textContent = `Step ${appState.stepIdx + 1} / ${lesson.steps.length}`;
+      document.getElementById('stepHeading').textContent = formatTemplate(step.heading, v);
+      document.getElementById('stepBody').innerHTML = formatTemplate(step.body, v);
+      document.getElementById('calloutLabel').textContent = step.calloutLabel;
+      document.getElementById('calloutText').textContent = formatTemplate(step.callout, v);
+
+      const prevBtn = document.getElementById('btnPrevStep');
+      const nextBtn = document.getElementById('btnNextStep');
+      const stagePrevBtn = document.getElementById('btnStagePrev');
+      prevBtn.disabled = appState.stepIdx === 0;
+      if (stagePrevBtn) stagePrevBtn.disabled = appState.stepIdx === 0;
+      if (appState.stepIdx < lesson.steps.length - 1) {
+        nextBtn.textContent = `Next: ${lesson.steps[appState.stepIdx + 1].chip.replace(/^\d+\s*/, '')} →`;
+      } else if (appState.lessonIdx < LESSONS.length - 1) {
+        nextBtn.textContent = `Next Lesson: ${LESSONS[appState.lessonIdx + 1].title} →`;
+      } else {
+        nextBtn.textContent = 'Open Code Lab →';
+      }
+
+      renderInspector(lesson, step, v);
+    }
+
+    function highlightAsmLine(raw) {
+      const parts = raw.split(';');
+      const codePart = parts[0];
+      const commentPart = parts.length > 1 ? `<span class="code-comment">;${parts.slice(1).join(';')}</span>` : '';
+      const formatted = codePart
+        .replace(/\b(MOV|LOAD|STORE|ADD|SUB|CMP|JMP|JZ|JNZ|PUSH|POP|AND|OR|XOR|SHL|SHR|HLT)\b/g, '<span class="code-op">$1</span>')
+        .replace(/\b(R0|R1|R2|R3|SP|PC)\b/g, '<span class="code-reg">$1</span>');
+      return formatted + commentPart;
+    }
+
+    function renderInspector(lesson, step, v) {
+      const body = document.getElementById('inspectorBody');
+      if (appState.insTab === 'code') {
+        body.innerHTML = `<div class="code-block">${lesson.code.map((ln, i) => {
+          const text = formatTemplate(ln, v);
+          const isActive = i === step.line;
+          return `<div class="code-line ${isActive ? 'active-line' : ''}">
+            <span class="line-num">${isActive ? '▶' : i + 1}</span>
+            <span>${highlightAsmLine(text)}</span>
+          </div>`;
+        }).join('')}</div>`;
+      } else if (appState.insTab === 'components') {
+        body.innerHTML = `<div class="comp-list">${HARDWARE_GLOSSARY.map(c => `
+          <div class="comp-item" data-comp="${c.id}">
+            <div class="comp-name">${c.name}</div>
+            <div class="comp-desc">${c.desc}</div>
+          </div>
+        `).join('')}</div>`;
+        body.querySelectorAll('.comp-item').forEach(el => {
+          el.addEventListener('mouseenter', () => {
+            appState.hoverComp = el.dataset.comp;
+            const l = LESSONS[appState.lessonIdx];
+            const val = l.interactive ? appState.sliderVals[l.id] : 0;
+            renderCpuSvg(document.getElementById('cpuSvgMount'), l.steps[appState.stepIdx].state(val), appState.hoverComp);
+          });
+          el.addEventListener('mouseleave', () => {
+            appState.hoverComp = null;
+            const l = LESSONS[appState.lessonIdx];
+            const val = l.interactive ? appState.sliderVals[l.id] : 0;
+            renderCpuSvg(document.getElementById('cpuSvgMount'), l.steps[appState.stepIdx].state(val), null);
+          });
+        });
+      } else {
+        body.innerHTML = `<ul class="learn-checklist">${lesson.learnList.map(i => `<li>${i}</li>`).join('')}</ul>`;
+      }
+    }
+
+    /* =========================================================================
+       LIVE ASSEMBLY SIMULATOR (CODE LAB)
+       ========================================================================= */
+    const sim = {
+      program: [],
+      labels: {},
+      pc: 0,
+      cycles: 0,
+      halted: false,
+      regs: { R0: 0, R1: 0, R2: 0, R3: 0, SP: 255 },
+      flags: { Z: 0, N: 0, C: 0 },
+      ram: { '0x10': 0, '0x11': 0, '0x12': 0 },
+      stack: {},
+      alu: { a: '-', b: '-', op: 'IDLE', out: '-' },
+      lastBus: 'Ready',
+      lastBusPath: null,
+      lastIr: '—',
+      activeNodes: [],
+      srcNode: null,
+      dstNode: null,
+      logs: [],
+      presetIdx: 0
+    };
+
+    function parseAssembly(source) {
+      const lines = source.split('\n');
+      const program = [];
+      const labels = {};
+      lines.forEach((raw, idx) => {
+        const clean = raw.split(';')[0].trim();
+        if (!clean) return;
+        if (clean.endsWith(':')) {
+          const lbl = clean.slice(0, -1).trim().toLowerCase();
+          labels[lbl] = program.length;
+        } else {
+          program.push({ text: clean, lineNum: idx + 1 });
+        }
+      });
+      return { program, labels };
+    }
+
+    function resolveVal(token) {
+      const t = token.trim().toUpperCase();
+      if (t in sim.regs) return sim.regs[t];
+      if (/^0X[0-9A-F]+$/i.test(t)) return parseInt(t, 16);
+      const n = Number(t);
+      if (Number.isNaN(n)) throw new Error(`Unknown operand "${token}"`);
+      return n;
+    }
+
+    function simReset() {
+      const src = document.getElementById('simEditor').value;
+      const errBox = document.getElementById('simErrorBox');
+      errBox.style.display = 'none';
+      const parsed = parseAssembly(src);
+      sim.program = parsed.program;
+      sim.labels = parsed.labels;
+      sim.pc = 0;
+      sim.cycles = 0;
+      sim.halted = false;
+      sim.regs = { R0: 0, R1: 0, R2: 0, R3: 0, SP: 255 };
+      sim.flags = { Z: 0, N: 0, C: 0 };
+      sim.ram = { '0x10': 0, '0x11': 0, '0x12': 0 };
+      sim.stack = {};
+      sim.alu = { a: '-', b: '-', op: 'IDLE', out: '-' };
+      sim.lastBus = 'Reset · Ready';
+      sim.lastBusPath = null;
+      sim.lastIr = sim.program[0] ? sim.program[0].text : '—';
+      sim.activeNodes = ['pc'];
+      sim.srcNode = null;
+      sim.dstNode = null;
+      sim.logs = ['CPU reset. Click Step 1 or Run All to execute.'];
+      renderSim();
+    }
+
+    function simStep() {
+      const errBox = document.getElementById('simErrorBox');
+      errBox.style.display = 'none';
+      if (sim.halted || sim.pc >= sim.program.length) {
+        sim.halted = true;
+        sim.lastBus = 'Halted';
+        sim.lastBusPath = null;
+        renderSim();
+        return;
+      }
+
+      const instObj = sim.program[sim.pc];
+      const raw = instObj.text;
+      sim.lastIr = raw;
+      sim.cycles += 1;
+      sim.activeNodes = [];
+      sim.srcNode = null;
+      sim.dstNode = null;
+      sim.alu = { a: '-', b: '-', op: 'IDLE', out: '-' };
+
+      try {
+        const spaceIdx = raw.indexOf(' ');
+        const op = (spaceIdx === -1 ? raw : raw.slice(0, spaceIdx)).toUpperCase();
+        const rest = spaceIdx === -1 ? '' : raw.slice(spaceIdx + 1);
+        const args = rest ? rest.split(',').map(s => s.trim()) : [];
+
+        if (op === 'MOV') {
+          const dst = args[0].toUpperCase();
+          if (!(dst in sim.regs)) throw new Error(`Invalid destination register "${dst}"`);
+          const val = resolveVal(args[1]);
+          sim.regs[dst] = val;
+          sim.lastBus = `${args[1]} (${val}) -> ${dst}`;
+          sim.lastBusPath = args[1].toUpperCase() in sim.regs ? 'reg-reg' : 'cu-regs';
+          sim.srcNode = args[1].toUpperCase() in sim.regs ? args[1].toUpperCase() : 'cu';
+          sim.dstNode = dst;
+          sim.activeNodes = [dst];
+          sim.pc += 1;
+        } else if (op === 'LOAD') {
+          const dst = args[0].toUpperCase();
+          const addr = args[1].replace(/[\[\]]/g, '').trim();
+          const val = sim.ram[addr] ?? 0;
+          sim.regs[dst] = val;
+          sim.lastBus = `RAM[${addr}](${val}) -> ${dst}`;
+          sim.lastBusPath = 'ram-regs';
+          sim.srcNode = 'ram';
+          sim.dstNode = dst;
+          sim.activeNodes = ['ram', dst];
+          sim.pc += 1;
+        } else if (op === 'STORE') {
+          const addr = args[0].replace(/[\[\]]/g, '').trim();
+          const val = resolveVal(args[1]);
+          sim.ram[addr] = val;
+          sim.lastBus = `${args[1]}(${val}) -> RAM[${addr}]`;
+          sim.lastBusPath = 'regs-ram';
+          sim.srcNode = args[1].toUpperCase();
+          sim.dstNode = 'ram';
+          sim.activeNodes = ['ram', addr];
+          sim.pc += 1;
+        } else if (op === 'ADD' || op === 'SUB' || op === 'CMP') {
+          const aName = args[0].toUpperCase();
+          const a = resolveVal(aName);
+          const b = resolveVal(args[1]);
+          const res = op === 'ADD' ? a + b : a - b;
+          sim.alu = { a: String(a), b: String(b), op, out: String(res) };
+          sim.flags.Z = res === 0 ? 1 : 0;
+          sim.flags.N = res < 0 ? 1 : 0;
+          sim.flags.C = res < 0 || res > 255 ? 1 : 0;
+          if (op !== 'CMP') {
+            if (!(aName in sim.regs)) throw new Error(`Invalid destination "${aName}"`);
+            sim.regs[aName] = res;
+            sim.dstNode = aName;
+            sim.lastBusPath = 'alu-regs';
+            sim.lastBus = `ALU(${res}) -> ${aName}`;
+          } else {
+            sim.lastBusPath = 'regs-alu';
+            sim.lastBus = `CMP -> Z=${sim.flags.Z} N=${sim.flags.N}`;
+          }
+          sim.activeNodes = ['alu', 'flags', aName];
+          sim.pc += 1;
+        } else if (op === 'JMP' || op === 'JZ' || op === 'JNZ') {
+          const lbl = args[0].toLowerCase();
+          if (!(lbl in sim.labels)) throw new Error(`Unknown label "${args[0]}"`);
+          const take = op === 'JMP' || (op === 'JZ' && sim.flags.Z === 1) || (op === 'JNZ' && sim.flags.Z === 0);
+          if (take) {
+            sim.pc = sim.labels[lbl];
+            sim.lastBus = `JUMP -> ${lbl} (0x${sim.pc.toString(16).padStart(2,'0')})`;
+            sim.lastBusPath = 'cu-ram';
+          } else {
+            sim.pc += 1;
+            sim.lastBus = `${op} not taken`;
+            sim.lastBusPath = null;
+          }
+          sim.activeNodes = ['pc', 'flags'];
+        } else if (op === 'PUSH') {
+          const val = resolveVal(args[0]);
+          sim.regs.SP -= 1;
+          const key = '0x' + sim.regs.SP.toString(16).toUpperCase().padStart(2, '0');
+          sim.stack[key] = val;
+          sim.lastBus = `${args[0]}(${val}) -> STACK[${key}]`;
+          sim.lastBusPath = 'regs-ram';
+          sim.srcNode = args[0].toUpperCase();
+          sim.dstNode = 'ram';
+          sim.activeNodes = ['SP', 'ram'];
+          sim.pc += 1;
+        } else if (op === 'POP') {
+          const dst = args[0].toUpperCase();
+          if (!(dst in sim.regs)) throw new Error(`Invalid register "${dst}"`);
+          const key = '0x' + sim.regs.SP.toString(16).toUpperCase().padStart(2, '0');
+          const val = sim.stack[key] ?? 0;
+          sim.regs[dst] = val;
+          sim.regs.SP += 1;
+          sim.lastBus = `STACK[${key}](${val}) -> ${dst}`;
+          sim.lastBusPath = 'ram-regs';
+          sim.srcNode = 'ram';
+          sim.dstNode = dst;
+          sim.activeNodes = ['SP', dst];
+          sim.pc += 1;
+        } else if (op === 'HLT') {
+          sim.halted = true;
+          sim.lastBus = 'CPU Halted';
+          sim.lastBusPath = null;
+          sim.activeNodes = ['cu'];
+        } else {
+          throw new Error(`Unsupported opcode "${op}"`);
+        }
+
+        sim.logs.unshift(`#${sim.cycles} [line ${instObj.lineNum}] ${raw} → ${sim.lastBus}`);
+      } catch (err) {
+        errBox.textContent = `Line ${instObj.lineNum}: ${err.message}`;
+        errBox.style.display = 'block';
+        sim.halted = true;
+      }
+
+      renderSim();
+    }
+
+    function simRunAll() {
+      let guard = 0;
+      while (!sim.halted && sim.pc < sim.program.length && guard < 120) {
+        simStep();
+        guard++;
+      }
+      if (guard >= 120) {
+        const errBox = document.getElementById('simErrorBox');
+        errBox.textContent = 'Stopped after 120 steps (possible infinite loop).';
+        errBox.style.display = 'block';
+      }
+    }
+
+    function renderSim() {
+      const pcHex = '0x' + sim.pc.toString(16).toUpperCase().padStart(2, '0');
+      const ramDisplay = Object.keys(sim.stack).length > 0
+        ? Object.fromEntries(Object.entries(sim.stack).slice(-3))
+        : sim.ram;
+
+      document.getElementById('simTelemetryStrip').innerHTML = `
+        <div class="tele-card"><div class="tele-label">PC</div><div class="tele-val">${pcHex}</div></div>
+        <div class="tele-card"><div class="tele-label">Last Instruction</div><div class="tele-val highlight">${sim.lastIr}</div></div>
+        <div class="tele-card"><div class="tele-label">Bus Transfer</div><div class="tele-val">${sim.lastBus}</div></div>
+        <div class="tele-card"><div class="tele-label">Flags (Z/N/C)</div><div class="tele-val">${sim.flags.Z} / ${sim.flags.N} / ${sim.flags.C}</div></div>
+        <div class="tele-card"><div class="tele-label">Cycles</div><div class="tele-val">${sim.cycles}</div></div>
+      `;
+
+      document.getElementById('simStatusBadge').textContent = sim.halted ? 'Halted' : 'Running / Ready';
+      const nextInst = sim.program[sim.pc];
+      document.getElementById('simActiveInstBadge').textContent = nextInst ? `Next: ${nextInst.text}` : 'End of Program';
+
+      renderCpuSvg(document.getElementById('simSvgMount'), {
+        pc: pcHex,
+        ir: sim.lastIr,
+        bus: sim.lastBus,
+        busPath: sim.lastBusPath,
+        regs: sim.regs,
+        flags: sim.flags,
+        alu: sim.alu,
+        ram: ramDisplay,
+        activeNodes: sim.activeNodes,
+        srcNode: sim.srcNode,
+        dstNode: sim.dstNode
+      }, null);
+
+      document.getElementById('simLog').innerHTML = sim.logs.slice(0, 12)
+        .map(l => `<div class="sim-log-entry">${l}</div>`).join('');
+    }
+
+    function initPlayground() {
+      const presetWrap = document.getElementById('simPresets');
+      presetWrap.innerHTML = SIM_PRESETS.map((p, i) =>
+        `<button class="step-chip ${i === 0 ? 'active' : ''}" data-preset="${i}">${p.name}</button>`
+      ).join('');
+
+      presetWrap.querySelectorAll('.step-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          sim.presetIdx = Number(btn.dataset.preset);
+          presetWrap.querySelectorAll('.step-chip').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('simEditor').value = SIM_PRESETS[sim.presetIdx].code;
+          document.getElementById('simGoalBar').innerHTML = `<span><strong>Challenge:</strong> ${SIM_PRESETS[sim.presetIdx].goal}</span>`;
+          simReset();
+        });
+      });
+
+      document.getElementById('simEditor').value = SIM_PRESETS[0].code;
+      document.getElementById('simGoalBar').innerHTML = `<span><strong>Challenge:</strong> ${SIM_PRESETS[0].goal}</span>`;
+      document.getElementById('simEditor').addEventListener('change', simReset);
+      document.getElementById('simStepBtn').addEventListener('click', simStep);
+      document.getElementById('simRunBtn').addEventListener('click', simRunAll);
+      document.getElementById('simResetBtn').addEventListener('click', simReset);
+      document.getElementById('simChallengeCheckBtn').addEventListener('click', () => {
+        const msg = sim.halted
+          ? `Program halted cleanly in ${sim.cycles} cycles! Registers: R0=${sim.regs.R0}, R1=${sim.regs.R1}, R2=${sim.regs.R2}, R3=${sim.regs.R3}.`
+          : `Program hasn't halted yet (at cycle ${sim.cycles}). Click Step 1 or Run All first!`;
+        document.getElementById('simGoalBar').innerHTML = `<span><strong>Status:</strong> ${msg}</span>`;
+      });
+      simReset();
+    }
+
+    /* =========================================================================
+       PRACTICE QUIZ & CHEATSHEET
+       ========================================================================= */
+    function renderQuiz() {
+      const wrap = document.getElementById('quizContainer');
+      const score = Object.entries(appState.quizAnswers).filter(([i, a]) => QUIZ_QUESTIONS[i].ans === a).length;
+      document.getElementById('quizScorePill').textContent = `Score: ${score} / ${QUIZ_QUESTIONS.length}`;
+
+      wrap.innerHTML = QUIZ_QUESTIONS.map((item, qIdx) => {
+        const chosen = appState.quizAnswers[qIdx];
+        const answered = chosen !== undefined;
+        return `<div class="quiz-card">
+          <div style="font-family:var(--mono); font-size:11px; color:var(--muted); margin-bottom:6px;">Question ${qIdx + 1} of ${QUIZ_QUESTIONS.length}</div>
+          <h3 style="margin:0 0 10px; font-size:16px;">${item.q}</h3>
+          <div class="code-block" style="padding:8px 12px; white-space:pre;">${highlightAsmLine(item.code)}</div>
+          <div class="quiz-options">
+            ${item.opts.map((opt, oIdx) => {
+              let cls = '';
+              if (answered) {
+                if (oIdx === item.ans) cls = 'correct';
+                else if (oIdx === chosen) cls = 'wrong';
+              }
+              return `<button class="quiz-opt ${cls}" data-q="${qIdx}" data-o="${oIdx}">${opt}</button>`;
+            }).join('')}
+          </div>
+          ${answered ? `<div class="quiz-explain"><strong>${chosen === item.ans ? 'Correct!' : 'Not quite.'}</strong> ${item.explain}</div>` : ''}
+        </div>`;
+      }).join('');
+
+      wrap.querySelectorAll('.quiz-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.quizAnswers[Number(btn.dataset.q)] = Number(btn.dataset.o);
+          renderQuiz();
+        });
+      });
+    }
+
+    function renderCheatsheet() {
+      document.getElementById('cheatsheetGrid').innerHTML = CHEATSHEET_ITEMS.map(c => `
+        <div class="cheat-card">
+          <div class="cheat-syntax">${c.syntax}</div>
+          <h3 class="cheat-title">${c.title}</h3>
+          <p class="cheat-desc">${c.desc}</p>
+          <div class="cheat-hw">${c.hw}</div>
+        </div>
+      `).join('');
+    }
+
+    /* =========================================================================
+       MODE SWITCHING, AUTO-PLAY, SEARCH PALETTE, KEYBOARD SHORTCUTS
+       ========================================================================= */
+    function setMode(mode) {
+      stopAutoPlay();
+      appState.mode = mode;
+      document.querySelectorAll('.mode-tab').forEach(t => t.classList.toggle('active', t.dataset.mode === mode));
+      document.querySelectorAll('.view-section').forEach(v => v.classList.toggle('active', v.id === `view-${mode}`));
+      renderSidebar();
+      if (mode === 'learn') renderLearnView();
+      if (mode === 'playground') renderSim();
+    }
+
+    function startAutoPlayLoop() {
+      if (appState.playTimer) clearInterval(appState.playTimer);
+      appState.playing = true;
+      appState.animPaused = false;
+      const btn = document.getElementById('btnPlayPause');
+      if (btn) btn.textContent = '❚❚ Pause';
+      appState.playTimer = setInterval(() => {
+        if (appState.mode !== 'learn') return;
+        const lesson = LESSONS[appState.lessonIdx];
+        appState.stepIdx = (appState.stepIdx + 1) % lesson.steps.length;
+        renderLearnView();
+      }, 2600);
+    }
+
+    function stopAutoPlay() {
+      appState.playing = false;
+      appState.animPaused = true;
+      if (appState.playTimer) {
+        clearInterval(appState.playTimer);
+        appState.playTimer = null;
+      }
+      const btn = document.getElementById('btnPlayPause');
+      if (btn) btn.textContent = '▶ Play';
+    }
+
+    function toggleAutoPlay() {
+      if (appState.playing) {
+        stopAutoPlay();
+      } else {
+        startAutoPlayLoop();
+      }
+    }
+
+    function getSearchItems(query) {
+      const q = query.trim().toLowerCase();
+      const items = [
+        ...LESSONS.map((l, idx) => ({ type: 'lesson', title: l.title, sub: l.chapter, idx })),
+        ...CHEATSHEET_ITEMS.map(c => ({ type: 'cheat', title: c.syntax, sub: `Cheatsheet · ${c.title}` })),
+        { type: 'playground', title: 'Write & Run Assembly (Code Lab)', sub: 'Interactive Simulator' }
+      ];
+      if (!q) return items.slice(0, 10);
+      return items.filter(i => i.title.toLowerCase().includes(q) || i.sub.toLowerCase().includes(q));
+    }
+
+    function openSearch() {
+      appState.searchOpen = true;
+      appState.searchSel = 0;
+      document.getElementById('searchModal').classList.add('open');
+      const inp = document.getElementById('searchInput');
+      inp.value = '';
+      renderSearchResults('');
+      setTimeout(() => inp.focus(), 20);
+    }
+
+    function closeSearch() {
+      appState.searchOpen = false;
+      document.getElementById('searchModal').classList.remove('open');
+    }
+
+    function renderSearchResults(q) {
+      const list = getSearchItems(q);
+      const wrap = document.getElementById('searchResults');
+      if (!list.length) {
+        wrap.innerHTML = `<div style="padding:18px; text-align:center; font-family:var(--mono); font-size:12px; color:var(--muted);">No matching lessons or instructions</div>`;
+        return;
+      }
+      appState.searchSel = Math.min(appState.searchSel, list.length - 1);
+      wrap.innerHTML = list.map((item, i) => `
+        <button class="modal-item ${i === appState.searchSel ? 'selected' : ''}" data-sidx="${i}">
+          <span class="modal-item-title">${item.title}</span>
+          <span class="modal-item-sub">${item.sub}</span>
+        </button>
+      `).join('');
+      wrap.querySelectorAll('.modal-item').forEach(btn => {
+        btn.addEventListener('click', () => activateSearchItem(list[Number(btn.dataset.sidx)]));
+      });
+    }
+
+    function activateSearchItem(item) {
+      if (!item) return;
+      closeSearch();
+      if (item.type === 'lesson') {
+        appState.lessonIdx = item.idx;
+        appState.stepIdx = 0;
+        setMode('learn');
+      } else if (item.type === 'cheat') {
+        setMode('cheatsheet');
+      } else {
+        setMode('playground');
+      }
+    }
+
+    /* =========================================================================
+       BOOT & EVENT WIRING
+       ========================================================================= */
+    function init() {
+      loadProgress();
+      renderSidebar();
+      renderLearnView();
+      renderQuiz();
+      renderCheatsheet();
+      initPlayground();
+      startAutoPlayLoop();
+
+      function setViewDim(dim) {
+        appState.viewDim = dim;
+        document.querySelectorAll('.dim-btn').forEach(b => b.classList.toggle('active', b.dataset.dim === dim));
+        renderLearnView();
+        renderSim();
+      }
+      document.querySelectorAll('.dim-btn').forEach(btn => {
+        btn.addEventListener('click', () => setViewDim(btn.dataset.dim));
+      });
+
+      document.querySelectorAll('.mode-tab').forEach(btn => {
+        btn.addEventListener('click', () => setMode(btn.dataset.mode));
+      });
+      document.getElementById('brandHome').addEventListener('click', (e) => {
+        e.preventDefault();
+        setMode('learn');
+      });
+
+      const workspaceEl = document.querySelector('.workspace');
+      const sidebarEl = document.getElementById('sidebar');
+      function toggleCourseTree() {
+        if (window.innerWidth <= 820) {
+          sidebarEl.classList.toggle('open');
+        } else {
+          const collapsed = workspaceEl.classList.toggle('sidebar-collapsed');
+          try { localStorage.setItem('assembly_lab_sidebar_v1', collapsed ? '1' : '0'); } catch (e) {}
+        }
+      }
+      try {
+        if (localStorage.getItem('assembly_lab_sidebar_v1') === '1' && window.innerWidth > 820) {
+          workspaceEl.classList.add('sidebar-collapsed');
+        }
+      } catch (e) {}
+      document.getElementById('mobileMenuBtn').addEventListener('click', toggleCourseTree);
+      document.getElementById('sidebarCollapseBtn').addEventListener('click', toggleCourseTree);
+
+
+
+      document.getElementById('btnPrevStep').addEventListener('click', () => {
+        stopAutoPlay();
+        if (appState.stepIdx > 0) {
+          appState.stepIdx -= 1;
+          renderLearnView();
+        }
+      });
+
+      document.getElementById('btnNextStep').addEventListener('click', () => {
+        stopAutoPlay();
+        const lesson = LESSONS[appState.lessonIdx];
+        if (appState.stepIdx < lesson.steps.length - 1) {
+          appState.stepIdx += 1;
+          renderLearnView();
+        } else if (appState.lessonIdx < LESSONS.length - 1) {
+          appState.lessonIdx += 1;
+          appState.stepIdx = 0;
+          renderLearnView();
+          renderSidebar();
+        } else {
+          setMode('playground');
+        }
+      });
+
+      document.getElementById('btnStagePrev').addEventListener('click', () => {
+        document.getElementById('btnPrevStep').click();
+      });
+      document.getElementById('btnStageNext').addEventListener('click', () => {
+        document.getElementById('btnNextStep').click();
+      });
+
+      document.getElementById('btnReplay').addEventListener('click', () => {
+        appState.stepIdx = 0;
+        renderLearnView();
+        startAutoPlayLoop();
+      });
+
+      document.getElementById('btnPlayPause').addEventListener('click', toggleAutoPlay);
+
+      document.querySelectorAll('.ins-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          appState.insTab = btn.dataset.ins;
+          document.querySelectorAll('.ins-tab').forEach(b => b.classList.toggle('active', b === btn));
+          const lesson = LESSONS[appState.lessonIdx];
+          const v = lesson.interactive ? appState.sliderVals[lesson.id] : 0;
+          renderInspector(lesson, lesson.steps[appState.stepIdx], v);
+        });
+      });
+
+      // Search modal wiring
+      document.getElementById('searchTrigger').addEventListener('click', openSearch);
+      document.getElementById('searchModal').addEventListener('click', (e) => {
+        if (e.target.id === 'searchModal') closeSearch();
+      });
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        appState.searchSel = 0;
+        renderSearchResults(e.target.value);
+      });
+
+      // Keyboard shortcuts
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          appState.searchOpen ? closeSearch() : openSearch();
+          return;
+        }
+        if (appState.searchOpen) {
+          const list = getSearchItems(document.getElementById('searchInput').value);
+          if (e.key === 'Escape') { closeSearch(); return; }
+          if (e.key === 'ArrowDown') { e.preventDefault(); appState.searchSel = (appState.searchSel + 1) % Math.max(list.length, 1); renderSearchResults(document.getElementById('searchInput').value); return; }
+          if (e.key === 'ArrowUp') { e.preventDefault(); appState.searchSel = (appState.searchSel - 1 + Math.max(list.length, 1)) % Math.max(list.length, 1); renderSearchResults(document.getElementById('searchInput').value); return; }
+          if (e.key === 'Enter') { e.preventDefault(); activateSearchItem(list[appState.searchSel]); return; }
+          return;
+        }
+
+        const tag = document.activeElement ? document.activeElement.tagName : '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        if (e.key === '[') {
+          e.preventDefault();
+          toggleCourseTree();
+          return;
+        }
+        if (appState.mode !== 'learn') return;
+
+        if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          document.getElementById('btnNextStep').click();
+        } else if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          document.getElementById('btnPrevStep').click();
+        } else if (e.key.toLowerCase() === 'r') {
+          e.preventDefault();
+          document.getElementById('btnReplay').click();
+        } else if (e.code === 'Space') {
+          e.preventDefault();
+          toggleAutoPlay();
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
